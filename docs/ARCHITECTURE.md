@@ -23,3 +23,6 @@ Definition ID plus immutable version pins sources, steps, conditions and recover
 Local AI proposes references only. Check availability, bound context and loading time, allow cancellation, validate excerpts and conditions and require confirmation. Reject contradictions and unsupported facts. Select a small configurable model by measured memory, latency and accuracy. Hosted build never probes visitor localhost.
 
 Use a warm paper surface, ink typography, teal path and labeled amber interruptions. Start, journeys and privacy form primary navigation. Selecting a blocked step traces the unmet dependency and opens its evidence beside the map. On phones use a vertical trail and full-screen detail with preserved focus. Keep a keyboard-first list at every size.
+
+## Preview implementation
+The local-only adapter calls a fixed loopback endpoint directly from the local browser after explicit action. No hosted backend yet. IndexedDB holds one validated version-1 library snapshot. There is no migration across future versions yet. The graph requires topological order. Numbered intake creates linear edges. Conditional document tasks are configured for the practice template only.

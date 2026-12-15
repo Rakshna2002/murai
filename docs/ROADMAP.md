@@ -6,3 +6,6 @@
 - Pending R1d — lint, types, unit, integration, browser, manual accessibility and source review. Package runnable build, publish static HTTPS demo after access and public metadata review. Record screenshots, demo script, backup walkthrough, smoke results and limitations.
 - Pending R2 — PDF needs isolation, URLs need restricted server egress, Ollama needs hardware and grounding benchmarks, accounts and migration need a managed service and authorization tests. Additional real templates require source review. Deliver separately against inventory gates to contain risk.
 - Pending R3 — link sharing depends on revocation and abuse controls. Tamil and domain expansion need qualified reviewers. Other providers need privacy and cost review. See inventory for completion tests.
+
+## Current checkpoint
+Local preview running through R1a–d with eight automated engine cases and guest browser flow. Live scholarship audit, full release gates and public hosting open. Optional R2 local classification adapter brought forward. Live model checks still pending.

@@ -1,5 +1,5 @@
 # Intended product
-Every row starts proposed, unimplemented and unvalidated. Priorities and phases apply by section. Completion requires the named passing test artifact, reviewed diff, documentation and accessible demonstration for visible changes.
+Preview status: P0 rows have partial implementations except localization which has only initial copy separation. Scholarship is archived practice, decisions cover conditional documents, recovery is limited to selected FAQ cases, and delivery is local. P1 local classification has a tested outage fallback only. Remaining P1 and P2 features are proposed. No row has full release signoff. See EVALUATION_RESULTS.md. Priorities and phases apply by section. Completion requires the named passing test artifact, reviewed diff, documentation and accessible demonstration for visible changes.
 
 ## P0 · R1 first release
 Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence
