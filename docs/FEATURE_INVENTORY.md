@@ -1,0 +1,40 @@
+# Intended product
+Every row starts proposed, unimplemented and unvalidated. Priorities and phases apply by section. Completion requires the named passing test artifact, reviewed diff, documentation and accessible demonstration for visible changes.
+
+## P0 · R1 first release
+Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence
+---|---|---|---|---
+Onboarding, unfamiliar process | Guest starts with instructions or template and sees limits | Landing and intake routes on UI shell | No trackers or registration | First visit recording
+Scholarship, scattered guidance | Inspect dated official process and passages | Reviewed manifest with section IDs | Flag stale cycles | Source audit
+Paste, unstructured instructions | Numbered text yields editable draft with line references and gap warnings | Bounded parser and confirmation | Plain text, always unverified | Valid, incomplete and hostile fixture diffs
+Overview, hidden requirements | Inspect purpose, audience, prerequisites, documents, eligibility, explicit deadlines, sequence, branches and unknowns | Typed fields and source spans | Never infer dates | Golden field comparison
+Process model, inconsistent rules | Invalid maps fail clearly | Versioned stages, steps, evidence, completion rules and dependencies | Reject cycles, missing references and conflicts | Schema rejection suite
+Decisions, conditional requirements | Answers reveal applicable steps, unknowns stay open | Three-valued predicates on graph | No binding eligibility verdict | Truth tables and answer changes
+Map, hidden dependencies | Select current, done, pending, blocked and alternate routes and see predecessors and recovery | Graph projection and equivalent list | Text labels independent of color | Keyboard and screen reader walkthrough
+Navigation, unclear next action | Set position, inspect why and sources, complete or undo and recalculate progress | Pure transitions on pinned version | Recheck affected dependents | Transition traces
+Diagnosis, unclear blocker | Describe or select prerequisite, eligibility, document, portal, deadline, delay, ambiguity, unsupported or irreversible issue | Phrase suggestions plus confirmation and step context | Ask on conflicts | Labeled confusion matrix
+Recovery, unsafe guesses | See option, reason, limits, source, certainty, authority and next action or explicit absence | Reviewed rules for alternatives, corrections, document requests, contacts, permitted appeals, waits, technical escalation and other processes | Enforce exclusions, no invented workaround | Positive and forbidden route fixtures
+Resume, lost work | Restore selection, progress, blockers, notes, questions, recovery and references or clear them | IndexedDB revisions, migrations and preferences | Shared-device warning and volatile mode | Reload, storage denial and erase traces
+Stuck Card, hard to ask for help | Edit goal, step, issue, attempts, uncertainty, sources, request and optional context, preview and copy for mentor without login | Allowlisted fields and explicit copy | Exclude identifiers, private notes and raw documents, warn on sensitive edits | Leakage fixtures and clipboard review
+Fallback, model outage | Finish guest journey with model disabled and visible status | Typed provider contract and deterministic implementation | No simulated answers | No-model browser trace
+Responsive UX, inaccessible routes | Phone navigation, tablet and desktop layouts cover empty, loading, error and success states | Tokens, semantic forms, focus and live feedback | Contrast, reduced motion and touch targets | axe and manual viewport review
+Localization, expansion cost | English UI supports Unicode and locale formatting independently of source language | External catalogs and Tamil font fallback | Preserve original dates and text | Pseudo-locale and rendering samples
+Delivery, difficult judging | Clean checkout builds and guest demo runs | Lockfile, CI, smoke check and walkthrough | Scan assets, headers and dependencies | Install log, screenshots and release reference
+
+## P1 · R2 expanded core
+Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence
+---|---|---|---|---
+PDF, hard to copy | Page-linked preview or clear refusal for scans | Isolated parser worker feeding intake | Signature, byte, page and time limits, no execution, discard buffers | Corrupt and oversized fixtures
+Official URL, manual entry | Approved page yields dated preview or refusal | Restricted server fetcher and manifest | HTTPS allowlist, pinned public destination, no redirects or credentials, bounded body and time | Destination policy and timeout tests
+Ollama, nuanced language | Opt into extraction, explanation, blocker and diagnosis suggestions and interpretation of listed options | Loopback adapter and installed model | Validate schema, quotes and IDs | Live scorecard and malformed output tests
+Accounts, device loss | Optional login, settings, recovery, logout and deletion | Managed auth and owner-scoped database | Expiry, origin checks and row policies | Two-user isolation tests
+Guest conversion, duplicate progress | Preview import, resolve conflicts and resume elsewhere | Transactional sync after login | Consent and safe retries | Interrupted migration replay
+Breadth, narrow examples | Navigate reviewed admissions or internship process without code changes | Additional official graph | Independent source review | Second domain trace
+
+## P2 · R3 expansion
+Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence
+---|---|---|---|---
+Mentor links, changing consent | Share redacted snapshot, expire or revoke | Server permissions and accounts | Recipient checks, no indexed content or logged tokens | Denied, expired and revoked access suite
+Tamil, language barriers | Reviewed UI and separately evaluated interpretation | Translations and bilingual fixtures | Flag untranslated sources | Speaker review and semantic benchmark
+More domains, limited coverage | Add schemes, certifications, aid and institutional processes individually | Editorial refresh workflow | Withdraw obsolete advice | Per-domain audit
+Other providers, portability | Swap adapter without rule changes | Provider contract and privacy review | Consent before external transfer | Parity and data-flow audit

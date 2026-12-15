@@ -1,0 +1,25 @@
+# Proposed architecture
+One strict TypeScript project with React, Vite, CSS tokens, Zod, Vitest, Playwright and axe. Static HTTPS distribution avoids operating a backend for guest journeys. Cross-device use requires R2.
+
+```mermaid
+flowchart LR
+  Host[Static host] --> UI[Browser UI]
+  Templates[Reviewed definitions] --> Validate
+  Paste --> Draft --> Validate
+  Validate --> Engine[Pure journey rules]
+  UI --> Engine
+  Engine --> Map[Map and list]
+  Engine --> Recovery --> Preview[Editable card preview]
+  Preview --> Copy[Explicit copy]
+  Engine <--> Store[IndexedDB]
+  Draft -. local opt-in .-> Adapter[Local server] --> Ollama
+  Ollama --> Suggestions --> Validate
+  UI -. future login .-> Auth[Managed auth] --> API[Same-origin server]
+  API --> DB[Postgres with ownership policies]
+```
+
+Definition ID plus immutable version pins sources, steps, conditions and recovery rules. Journey ID indexes version, revision, answers, completions, questions, notes and blocker history. Recompute derived progress. Validate reads, migrate transactionally and never silently rebase.
+
+Local AI proposes references only. Check availability, bound context and loading time, allow cancellation, validate excerpts and conditions and require confirmation. Reject contradictions and unsupported facts. Select a small configurable model by measured memory, latency and accuracy. Hosted build never probes visitor localhost.
+
+Use a warm paper surface, ink typography, teal path and labeled amber interruptions. Start, journeys and privacy form primary navigation. Selecting a blocked step traces the unmet dependency and opens its evidence beside the map. On phones use a vertical trail and full-screen detail with preserved focus. Keep a keyboard-first list at every size.

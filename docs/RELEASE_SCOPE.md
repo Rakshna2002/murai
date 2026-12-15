@@ -1,0 +1,8 @@
+# Proposed R1
+Help first-generation learners find the next legitimate action and return after interruption. Reduced abandonment is a hypothesis. All P0 inventory rows are release gates.
+
+Use [Ministry of Education PM-USP CSSS FAQ 2025–26](https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/FAQs_PM_USP2526.pdf) as a historical regression case. Q32 distinguishes defective from rejected. Check the specific final institution selection restriction before applying general edit guidance. Verify current official instructions and record cycle, retrieval date, section, fingerprint and human review before offering a live workflow. If unavailable, keep the demo historical and report the live coverage gap.
+
+Only reviewed templates unlock institutional guidance. Pasted numbered steps support personal navigation and source inspection. Unsupported prose gets a clear limitation and manual correction. No automated submissions.
+
+Release requires passing journeys A–D, F and G from the brief, second synthetic domain, security and accessibility review, clean build, guest smoke test, public repository and judge evidence. E gates account release. A working local release is the backup for hosting.

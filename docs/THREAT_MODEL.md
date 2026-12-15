@@ -1,0 +1,5 @@
+# Proposed controls, pending verification
+- Untrusted text, sites, PDFs and model output can mislead or inject instructions. Render text only, restrict source links, isolate parsing, use restrictive CSP, separate data from instructions and forbid model tools. Check reviewed provenance and contradictions.
+- Cap graph complexity and input sizes. Audit locked dependencies. Future parsing must clean temporary files even on failure. URL ingestion must respect access restrictions, verify resolved addresses on connection and reject private destinations and redirects.
+- Shared browser profiles expose local data. Offer session-only use and deletion. Preview minimal card fields. Future links need revocation, expiry, rate limits and authorization per read.
+- Future accounts require managed recovery, secure HttpOnly SameSite cookies, session rotation, CSRF checks, parameterized queries and per-owner access tests. Limit requests, AI concurrency and time. Keep secrets server-side and logs free of content.
