@@ -1,0 +1,33 @@
+{
+	"name": "murai",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build",
+		"test": "vitest run",
+		"lint": "biome lint src",
+		"e2e": "node browser.mjs",
+		"release": "npm run build && node package-release.mjs"
+	},
+	"dependencies": {
+		"@fontsource-variable/dm-sans": "latest",
+		"@fontsource-variable/fraunces": "latest",
+		"idb-keyval": "latest",
+		"lucide-react": "latest",
+		"react": "^19",
+		"react-dom": "^19",
+		"zod": "^4"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "latest",
+		"@types/node": "^24",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"axe-core": "latest",
+		"playwright": "latest",
+		"typescript": "^6",
+		"vite": "^8",
+		"vitest": "^4"
+	}
+}

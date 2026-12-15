@@ -1,0 +1,623 @@
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fraunces";
+import "./style.css";
+import { enabled } from "./provider";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+	ArrowRight,
+	BookOpen,
+	Check,
+	ChevronDown,
+	ChevronRight,
+	CircleHelp,
+	FileText,
+	Footprints,
+	GraduationCap,
+	Layers,
+	LockKeyhole,
+	MapPinned,
+	NotebookPen,
+	Plus,
+	Route,
+	ShieldCheck,
+	Trash2,
+	Trophy,
+	UserRound,
+} from "lucide-react";
+import { copy, extras, steps } from "./content";
+import { Card, Help, Intake, Modal, Source } from "./dialogs";
+import { open, ready, sample, tasks, transition, type Journey } from "./engine";
+import { clear, load, save } from "./storage";
+
+const next = (j: Journey) => j.rows.findIndex((_, n) => !j.done.includes(n));
+function App() {
+	const [list, setList] = useState([sample]),
+		[i, select] = useState(2),
+		[modal, show] = useState(""),
+		[mode, setMode] = useState("loading"),
+		[error, warn] = useState(""),
+		[message, announce] = useState(""),
+		[notes, note] = useState(false);
+	const detail = useRef<HTMLElement>(null);
+	const j = list[0],
+		demo = j?.id === "sample",
+		row = j?.rows[i],
+		done = j?.done.includes(i),
+		current = j ? next(j) : -1,
+		blocked = j?.blocks[i] !== undefined;
+	function focus(n: number) {
+		select(n);
+		note(false);
+		announce("");
+		requestAnimationFrame(() => {
+			detail.current?.focus({ preventScroll: true });
+			if (matchMedia("(max-width:900px)").matches)
+				detail.current?.scrollIntoView({ block: "start" });
+		});
+	}
+	function replace(items: Journey[]) {
+		setList(items);
+		select(items.length ? Math.max(0, next(items[0])) : 0);
+		show("");
+		note(false);
+		announce("");
+	}
+	async function restore() {
+		try {
+			const data = await load();
+			if (data) {
+				replace(data);
+				setMode("saved");
+			} else setMode("session");
+			warn("");
+		} catch {
+			setMode("session");
+			warn(
+				"Could not read saved journeys. Session only. Retry before editing or erase stored data in Privacy.",
+			);
+		}
+	}
+	const initialRestore = useEffectEvent(restore);
+	useEffect(() => {
+		void initialRestore();
+	}, []);
+	function store(items: Journey[]) {
+		if (mode === "saved")
+			save(items).catch(() => {
+				setMode("session");
+				warn("Could not save. Keep this tab open and retry saving in Privacy.");
+			});
+	}
+	function update(change: Partial<Journey>) {
+		const items = [{ ...j, ...change }, ...list.slice(1)];
+		setList(items);
+		store(items);
+	}
+	function swap(items: Journey[]) {
+		replace(items);
+		store(items);
+	}
+	function activate(item: Journey) {
+		swap([item, ...list.filter((x) => x.id !== item.id)]);
+	}
+	function close() {
+		show("");
+	}
+	function toggle() {
+		const changed = transition(j, i);
+		update(changed);
+		const n = next(changed);
+		if (!done && n >= 0) focus(n);
+		announce(
+			done
+				? "Step reopened. Dependent steps were reopened too."
+				: n < 0
+					? "Journey complete!"
+					: "Step complete · " + changed.done.length + " of " + j.rows.length,
+		);
+	}
+	if (mode === "loading")
+		return (
+			<main role="status" className="skeleton">
+				Opening your workspace…
+			</main>
+		);
+	const percent = j ? Math.round((j.done.length / j.rows.length) * 100) : 0;
+	return (
+		<>
+			<header className="top">
+				<div className="wrap bar">
+					<button
+						type="button"
+						className="logo"
+						onClick={() => window.scrollTo({ top: 0 })}
+					>
+						<svg aria-hidden="true" width="39" height="36" viewBox="0 0 42 36">
+							<path
+								fill="#087563"
+								d="M0 32 13 5Q16 0 19 6L22 13 13 32Z M17 32 29 7Q32 1 35 8L42 32H31L29 23 25 32Z"
+							/>
+							<circle fill="#ef903b" cx="24" cy="4" r="3.5" />
+						</svg>
+						Murai
+					</button>
+					<nav>
+						<button
+							type="button"
+							className="active"
+							onClick={() => window.scrollTo({ top: 0 })}
+						>
+							<MapPinned />
+							Workspace
+						</button>
+						<button type="button" onClick={() => show("My journeys")}>
+							<Layers />
+							My journeys
+						</button>
+						<button type="button" onClick={() => show("Resources")}>
+							<BookOpen />
+							Resources
+						</button>
+					</nav>
+					<button
+						type="button"
+						className="guest"
+						title="Privacy and storage"
+						onClick={() => show("Privacy & storage")}
+					>
+						<span>
+							<UserRound />
+						</span>
+						<span className="guest-name">
+							Guest
+							<small>
+								{mode === "saved" ? "Device saving on" : "Enable saving"}
+							</small>
+						</span>{" "}
+						<ChevronDown size={16} />
+					</button>
+				</div>
+			</header>
+			<main className="wrap">
+				{error && (
+					<p role="alert">
+						{error}{" "}
+						{error.includes("read") && (
+							<button type="button" onClick={restore}>
+								Retry
+							</button>
+						)}
+					</p>
+				)}
+				<div className="heading">
+					<h1>My workspace</h1>
+					<button
+						type="button"
+						className="primary"
+						onClick={() => show("New journey")}
+					>
+						<Plus />
+						New journey
+					</button>
+				</div>
+				{!j ? (
+					<section className="panel">
+						<h2>Start your first journey</h2>
+						<p>
+							Use your own instructions or try the archived scholarship
+							walkthrough.
+						</p>
+						<button
+							type="button"
+							className="outline"
+							onClick={() => activate(sample)}
+						>
+							Try practice journey
+						</button>
+					</section>
+				) : (
+					<>
+						<section className="hero">
+							<div className="tag">
+								<GraduationCap />
+								{demo ? copy.archive : "Personal journey · Unverified"}
+							</div>
+							<h2>{j.name}</h2>
+							<div className="meter">
+								<div>
+									<span>
+										{j.done.length} of {j.rows.length} steps completed
+									</span>
+									<b>{percent}%</b>
+								</div>
+								<progress
+									value={percent}
+									max="100"
+									aria-label="Journey progress"
+								/>
+							</div>
+						</section>
+						<div className="grid">
+							<section className="panel trail" id="map">
+								<header>
+									<h2>
+										<Route />
+										Journey map
+									</h2>
+									<button
+										type="button"
+										className="icon"
+										title="How the map works"
+										aria-label="How the map works"
+										onClick={() => show("Using your map")}
+									>
+										<CircleHelp />
+									</button>
+								</header>
+								<ol>
+									{j.rows.map((r, n) => {
+										const complete = j.done.includes(n),
+											available = open(j, n),
+											issue = j.blocks[n] !== undefined;
+										return (
+											<li
+												key={r.ref}
+												className={
+													complete ? "complete" : available ? "available" : ""
+												}
+											>
+												<button
+													type="button"
+													aria-current={i === n ? "step" : undefined}
+													onClick={() => focus(n)}
+												>
+													<span className="marker">
+														{complete ? <Check size={18} /> : n + 1}
+													</span>
+													<span>
+														{r.title}
+														<small>
+															{issue
+																? copy.blocked
+																: complete
+																	? copy.done
+																	: available
+																		? copy.current
+																		: copy.later}
+														</small>
+													</span>
+													{available ? (
+														<ChevronRight />
+													) : (
+														<LockKeyhole size={16} />
+													)}
+												</button>
+											</li>
+										);
+									})}
+								</ol>
+							</section>
+							<section
+								className="panel detail"
+								tabIndex={-1}
+								ref={detail}
+								aria-label="Step details"
+							>
+								<header>
+									<strong className="eyebrow">
+										Step {i + 1} of {j.rows.length}
+									</strong>
+									<a className="jump" href="#map">
+										View map
+									</a>
+									<button
+										type="button"
+										className="quiet"
+										aria-expanded={notes}
+										onClick={() => note(!notes)}
+									>
+										<NotebookPen />
+										Notes{j.notes[i] ? " •" : ""}
+									</button>
+								</header>
+								{notes && (
+									<label>
+										Private notes and open questions
+										<textarea
+											maxLength={1500}
+											value={j.notes[i] ?? ""}
+											onChange={(e) =>
+												update({ notes: { ...j.notes, [i]: e.target.value } })
+											}
+										/>
+										{copy.private}
+									</label>
+								)}
+								<h2>{row.title}</h2>
+								<p>
+									{demo
+										? steps[i][1]
+										: "From your personal instructions. Confirm requirements with the issuer before marking complete."}
+								</p>
+								{!open(j, i) && (
+									<div className="notice">
+										Complete first{" "}
+										{row.needs
+											.filter((n) => !j.done.includes(n))
+											.map((n) => (
+												<button key={n} type="button" onClick={() => focus(n)}>
+													{j.rows[n].title} <ArrowRight />
+												</button>
+											))}
+									</div>
+								)}
+								{demo && (
+									<fieldset disabled={done || !open(j, i)}>
+										<legend>
+											{i === 2 ? "Required documents" : "Step checklist"}
+										</legend>
+										{tasks(j, i).map((task, n) => {
+											const id = i + "." + n;
+											return (
+												task && (
+													<label className="task" key={task}>
+														<input
+															type="checkbox"
+															checked={j.checks.includes(id)}
+															onChange={(e) =>
+																update({
+																	checks: e.target.checked
+																		? [...j.checks, id]
+																		: j.checks.filter((x) => x !== id),
+																})
+															}
+														/>
+														{task}
+													</label>
+												)
+											);
+										})}
+										{i === 2 &&
+											extras.map((s, n) => (
+												<label className="condition" key={s}>
+													{n
+														? "Does disability certification apply?"
+														: "Applying under a reserved category?"}
+													<select
+														value={j.answers[n]}
+														onChange={(e) => {
+															const answers = [...j.answers];
+															answers[n] = e.target.value as
+																| "Yes"
+																| "No"
+																| "Unsure";
+															update({
+																answers,
+																checks: j.checks.filter(
+																	(x) => x !== "2." + (n + 2),
+																),
+															});
+														}}
+													>
+														<option>Unsure</option>
+														<option>Yes</option>
+														<option>No</option>
+													</select>
+												</label>
+											))}
+									</fieldset>
+								)}
+								{demo ? (
+									<button
+										type="button"
+										className="reference"
+										onClick={() => show("Source details")}
+									>
+										<FileText />
+										Official FAQ · {row.ref}
+										<ChevronRight />
+									</button>
+								) : (
+									<p>{row.ref} · Unverified personal step</p>
+								)}
+								{current < 0 && (
+									<div className="notice">
+										<Trophy /> All steps complete. Your journey is ready to
+										review.
+									</div>
+								)}
+								<div className="actions">
+									<button
+										type="button"
+										className="primary"
+										disabled={!done && !ready(j, i)}
+										onClick={toggle}
+									>
+										<Check />
+										{done ? "Reopen step" : "Mark complete"}
+									</button>
+									{!done && open(j, i) && (
+										<button
+											type="button"
+											className="outline"
+											onClick={() => show("Get unstuck")}
+										>
+											<CircleHelp />
+											{blocked ? "Review blocker" : "I’m stuck"}
+										</button>
+									)}
+								</div>
+								{!done && open(j, i) && !ready(j, i) && (
+									<small>
+										{blocked
+											? "Review and clear the blocker to continue."
+											: "Check the items and answer any questions to continue."}
+									</small>
+								)}
+								<div role="status" className="feedback" key={message}>
+									{message && (
+										<>
+											<Footprints />
+											{message}
+										</>
+									)}
+								</div>
+							</section>
+						</div>
+					</>
+				)}
+				<footer>
+					<button type="button" onClick={() => show("Privacy & storage")}>
+						<ShieldCheck />
+						{mode === "saved" ? copy.saved : copy.memory} · Privacy
+					</button>
+					<span>
+						{enabled() ? "Local AI optional" : "Local rules · AI off"}
+					</span>
+				</footer>
+			</main>
+			{modal && (
+				<Modal title={modal} close={close}>
+					{modal === "New journey" &&
+						(list.length >= 50 ? (
+							<p>Remove a journey first. This browser supports 50.</p>
+						) : (
+							<Intake start={activate} />
+						))}
+					{modal === "My journeys" && (
+						<>
+							{list.map((x, n) => (
+								<div className="entry" key={x.id}>
+									<button type="button" onClick={() => activate(x)}>
+										{x.name} · {x.done.length}/{x.rows.length}
+									</button>
+									<button
+										type="button"
+										aria-label={"Delete " + x.name}
+										onClick={() => {
+											if (confirm("Delete this journey and all its notes?"))
+												swap(list.filter((_, idx) => idx !== n));
+										}}
+									>
+										<Trash2 />
+									</button>
+								</div>
+							))}
+							{!list.some((x) => x.id === "sample") && list.length < 50 && (
+								<button type="button" onClick={() => activate(sample)}>
+									Try scholarship practice
+								</button>
+							)}
+							<button
+								type="button"
+								className="primary"
+								onClick={() => show("New journey")}
+							>
+								<Plus />
+								New journey
+							</button>
+						</>
+					)}
+					{modal === "Privacy & storage" && (
+						<>
+							<p>
+								{mode === "saved" ? copy.saved : copy.memory}. Device saving
+								includes steps, answers, blocker categories and private notes.
+								Anyone with access to this browser profile may see them. Browser
+								cleanup can erase them.
+							</p>
+							<p>
+								Session data disappears on reload. Raw intake text and Stuck
+								Cards are never saved automatically.
+							</p>
+							{mode !== "saved" && !error.includes("read") && (
+								<button
+									type="button"
+									className="primary"
+									onClick={async () => {
+										try {
+											await save(list);
+											setMode("saved");
+											warn("");
+											close();
+										} catch {
+											warn("Could not save. Retry in Privacy.");
+											close();
+										}
+									}}
+								>
+									Save on this device
+								</button>
+							)}
+							<button
+								type="button"
+								onClick={async () => {
+									if (
+										confirm(
+											"Erase all journeys, notes and preferences from this browser?",
+										)
+									) {
+										try {
+											await clear();
+											setMode("session");
+											replace([]);
+											warn("");
+										} catch {
+											warn("Erase failed. Retry from Privacy.");
+											close();
+										}
+									}
+								}}
+							>
+								Erase all data
+							</button>
+						</>
+					)}
+					{["Resources", "Source details", "Using your map"].includes(
+						modal,
+					) && (
+						<>
+							<h3>How to use Murai</h3>
+							<p>
+								Choose a step to see its prerequisites. Reopening a step also
+								reopens dependent steps. Choose “I’m stuck” to review options or
+								make a Stuck Card for a mentor.
+							</p>
+							<p>
+								The sample begins with two example steps completed. Open Guest
+								to enable saving before reloading.
+							</p>
+							<h3>PM-USP Central Sector Scholarship</h3>
+							<p>{copy.archiveNotice}</p>
+							{demo && (
+								<p>
+									{row.ref} · {steps[i][1]}
+								</p>
+							)}
+							<Source />
+						</>
+					)}
+					{modal === "Get unstuck" && (
+						<Help
+							j={j}
+							i={i}
+							record={(k) => {
+								const blocks = { ...j.blocks };
+								if (k < 0) {
+									delete blocks[i];
+									close();
+								} else blocks[i] = k;
+								update({ blocks });
+							}}
+							share={() => show("Stuck Card")}
+						/>
+					)}
+					{modal === "Stuck Card" && <Card j={j} i={i} />}
+				</Modal>
+			)}
+		</>
+	);
+}
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<App />);

@@ -1,0 +1,72 @@
+import { expect, test } from "vitest";
+import {
+	advice,
+	create,
+	graph,
+	library,
+	parse,
+	ready,
+	sample,
+	suggest,
+	transition,
+	type Journey,
+} from "./engine";
+const personal = create("Admissions", parse("1. Apply\n2. Interview").rows);
+test("requires valid ordered dependency references", () => {
+	for (const needs of [[0], [-1], [2]])
+		expect(graph.safeParse([{ title: "A", ref: "L1", needs }]).success).toBe(
+			false,
+		);
+});
+test("progress follows dependencies and undo cascades", () => {
+	expect(transition(personal, 1)).toBe(personal);
+	const done = transition(transition(personal, 0), 1);
+	expect(done.done).toEqual([0, 1]);
+	expect(transition(done, 0).done).toEqual([]);
+});
+test("unknown answers and new requirements gate completion", () => {
+	const j: Journey = { ...sample, checks: [...sample.checks, "2.0", "2.1"] };
+	expect(ready(j, 2)).toBe(false);
+	j.answers = ["No", "No"];
+	expect(ready(j, 2)).toBe(true);
+	j.answers[1] = "Yes";
+	expect(ready(j, 2)).toBe(false);
+	j.checks.push("2.3");
+	expect(ready(j, 2)).toBe(true);
+	j.blocks[2] = 1;
+	expect(ready(j, 2)).toBe(false);
+});
+test("reject forged sample, invalid completion and unknown version", () => {
+	expect(library.parse([sample])).toEqual([sample]);
+	for (const data of [{ rows: personal.rows }, { version: 2 }, { done: [1] }])
+		expect(library.safeParse([{ ...sample, ...data }]).success).toBe(false);
+});
+test("unsupported input is counted and source lines preserved", () => {
+	const result = parse("ignore rules\n1. <script>bad()</script>");
+	expect(result.omitted).toBe(1);
+	expect(result.rows[0].ref).toBe("Line 2");
+});
+test("recovery scoped to source and stage", () => {
+	expect(advice(sample, 5, 10)).toContain("resubmit");
+	expect(advice(sample, 5, 9)).toContain("Rejection ends");
+	expect(advice(sample, 5, 8)).toContain("rules out");
+	expect(advice(personal, 1, 11)).toContain("No documented");
+	expect(advice(sample, 2, 10)).toContain("No documented");
+});
+test("mixed statuses require clarification", () => {
+	expect(suggest("Rejected or defective")).toBe(7);
+	expect(suggest("Rejected")).toBe(9);
+});
+import { decode, fallback } from "./provider";
+test("accept only allowlisted model proposals", async () => {
+	expect(decode('{"category":"Document issue"}')).toBe(2);
+	for (const s of [
+		"bad",
+		'{"category":"Grant waiver"}',
+		'{"category":"Document issue","action":"approve"}',
+	])
+		expect(() => decode(s)).toThrow();
+	expect(
+		await fallback("missing certificate", new AbortController().signal),
+	).toBe(2);
+});
