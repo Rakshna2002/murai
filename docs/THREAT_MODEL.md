@@ -1,4 +1,6 @@
 # Proposed controls, pending verification
+
+The PDF intake worker has file size, page, extracted text and time limits. It reads text only and does not render annotations, run document actions or fetch assets. PDF.js stays patched and parsing runs outside the UI thread. The official intake endpoint requires a local same-origin POST and matches exact vetted URLs. It checks public IPv4 at connection, avoids redirects and cookies, and bounds concurrent requests, response size and time. Source content remains untrusted. Model proposals only select references and require review.
 - Untrusted text, sites, PDFs and model output can mislead or inject instructions. Render text only, restrict source links, isolate parsing, use restrictive CSP, separate data from instructions and forbid model tools. Check reviewed provenance and contradictions.
 - Cap graph complexity and input sizes. Audit locked dependencies. Future parsing must clean temporary files even on failure. URL ingestion must respect access restrictions, verify resolved addresses on connection and reject private destinations and redirects.
 - Shared browser profiles expose local data. Offer session-only use and deletion. Preview minimal card fields. Future links need revocation, expiry, rate limits and authorization per read.

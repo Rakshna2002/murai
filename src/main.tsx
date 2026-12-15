@@ -419,7 +419,26 @@ function App() {
 										<ChevronRight />
 									</button>
 								) : (
-									<p>{row.ref} · Unverified personal step</p>
+									<div>
+										<p>{row.ref} · Unverified personal step</p>
+										{j.source?.kind === "official" && (
+											<a
+												className="source"
+												href={j.source.url}
+												target="_blank"
+												rel="noreferrer"
+											>
+												Open official source
+											</a>
+										)}
+										{j.source && (
+											<small>
+												Source fingerprint {j.source.sha256.slice(0, 12)}
+												{j.source.kind === "official" &&
+													` · Retrieved ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(j.source.retrieved))}`}
+											</small>
+										)}
+									</div>
 								)}
 								{current < 0 && (
 									<div className="notice">

@@ -1,5 +1,7 @@
 import { LocalAssist, LocalRequest } from "./LocalAssist";
-import { enabled, intakeLimit, localIntake } from "./provider";
+import { enabled, intakeLimit, localIntake, readSelection } from "./provider";
+import { canFetchOfficial, ImportInputs } from "./ImportInputs";
+import type { ImportedText } from "./intake-source";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Copy, ExternalLink, X } from "lucide-react";
 import { categories, copy, fields, url } from "./content";
@@ -42,16 +44,30 @@ export function Source() {
 export function Intake({ start }: { start: (j: Journey) => void }) {
 	const [name, setName] = useState(""),
 		[raw, write] = useState(""),
+		[mode, setMode] = useState<"paste" | "pdf" | "official">("paste"),
+		[imported, setImported] = useState<ImportedText>(),
+		[excerptIndex, setExcerptIndex] = useState(0),
 		[preview, review] = useState<ReturnType<typeof parse>>(),
 		[excluded, setExcluded] = useState<string[]>([]);
 	const canUseLocalAI = enabled();
+	const excerpt = imported?.excerpts[excerptIndex];
+	const instructions = mode === "paste" ? raw : (excerpt?.text ?? "");
+	function reviewDraft(
+		draft: ReturnType<typeof parse>,
+		selectManually = false,
+	) {
+		const rows = draft.rows.map((row) => ({
+			...row,
+			ref: excerpt ? `${excerpt.label} · ${row.ref}` : row.ref,
+		}));
+		setExcluded(selectManually ? rows.map((row) => row.ref) : []);
+		review({ ...draft, rows });
+	}
 	return (
 		<>
 			<p>
-				{canUseLocalAI
-					? "Paste instructions and review the suggested action lines, or use numbered steps."
-					: "Number each instruction to build a personal journey."}{" "}
-				Check conditions and deadlines with the issuer. {copy.private}
+				Use process instructions to build a personal journey. Check conditions
+				and deadlines with the issuer. {copy.private}
 			</p>
 			<label>
 				Journey name
@@ -65,38 +81,133 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 			{!preview ? (
 				<>
 					<label>
-						Instructions
-						<textarea
-							rows={6}
-							maxLength={8000}
-							value={raw}
-							onChange={(e) => write(e.target.value)}
-							placeholder={
-								"1. Update my résumé\n2. Request a reference\n3. Submit application"
-							}
-						/>
+						<span id="intake-source-type">Source type</span>
+						<select
+							aria-labelledby="intake-source-type"
+							value={mode}
+							onChange={(event) => {
+								const value = event.target.value;
+								if (
+									value === "paste" ||
+									value === "pdf" ||
+									value === "official"
+								)
+									setMode(value);
+								setImported(undefined);
+								setExcerptIndex(0);
+							}}
+						>
+							<option value="paste">Pasted instructions</option>
+							<option value="pdf">PDF document</option>
+							{canFetchOfficial() && (
+								<option value="official">Official URL</option>
+							)}
+						</select>
 					</label>
-					<button
-						type="button"
-						className="primary"
-						disabled={!name.trim() || !raw.trim()}
-						onClick={() => review(parse(raw))}
-					>
-						Review steps <ArrowRight />
-					</button>
-					{canUseLocalAI && (
+					{mode === "paste" ? (
+						<label>
+							Instructions
+							<textarea
+								rows={6}
+								maxLength={8000}
+								value={raw}
+								onChange={(e) => write(e.target.value)}
+								placeholder={
+									"1. Update my résumé\n2. Request a reference\n3. Submit application"
+								}
+							/>
+						</label>
+					) : mode === "official" || mode === "pdf" ? (
+						excerpt && imported ? (
+							<>
+								<label>
+									<span id="intake-excerpt">Source excerpt</span>
+									<select
+										aria-labelledby="intake-excerpt"
+										value={excerptIndex}
+										onChange={(event) =>
+											setExcerptIndex(Number(event.target.value))
+										}
+									>
+										{imported.excerpts.map((part, index) => (
+											<option key={part.label} value={index}>
+												{part.label}
+											</option>
+										))}
+									</select>
+								</label>
+								{imported.warning && <p role="status">{imported.warning}</p>}
+								<p>
+									Choose one excerpt for this draft. Review the rest of the
+									source for missing information.
+								</p>
+								<details>
+									<summary>Read selected excerpt</summary>
+									<pre>{excerpt.text}</pre>
+								</details>
+								<button
+									type="button"
+									className="outline"
+									onClick={() => {
+										setImported(undefined);
+										setExcerptIndex(0);
+									}}
+								>
+									Change source
+								</button>
+							</>
+						) : (
+							<ImportInputs key={mode} mode={mode} done={setImported} />
+						)
+					) : null}
+					{(mode === "paste" || excerpt) && (
+						<button
+							type="button"
+							className="primary"
+							disabled={!name.trim() || !instructions.trim()}
+							onClick={() => {
+								if (mode === "paste") reviewDraft(parse(raw));
+								else
+									reviewDraft(
+										readSelection(
+											instructions,
+											JSON.stringify({
+												lines: instructions
+													.split("\n")
+													.map((_, index) => index + 1),
+											}),
+										),
+										true,
+									);
+							}}
+						>
+							{mode === "paste" ? "Review steps" : "Choose lines manually"}{" "}
+							<ArrowRight />
+						</button>
+					)}
+					{canUseLocalAI && (mode === "paste" || excerpt) && (
 						<LocalRequest
-							key={raw}
-							description={`Local AI can pick action lines from up to ${intakeLimit} characters. Only the instructions are sent to Ollama on this computer.`}
+							key={`${mode}:${excerptIndex}:${instructions}`}
+							description={`Local AI can pick action lines from up to ${intakeLimit} characters. Only the selected text is sent to Ollama on this computer.`}
 							label="Find steps with local AI"
-							disabled={!name.trim() || !raw.trim() || raw.length > intakeLimit}
+							disabled={
+								!name.trim() ||
+								!instructions.trim() ||
+								instructions.length > intakeLimit
+							}
 							request={async (signal) => {
-								const draft = await localIntake(raw, signal);
-								if (!signal.aborted) review(draft);
+								const draft = await localIntake(instructions, signal);
+								if (!signal.aborted) {
+									if (!draft.rows.length)
+										return "No action lines were identified. Try another excerpt or choose lines manually.";
+									reviewDraft(draft);
+								}
 							}}
 							success="Review the proposed steps."
 							recover={async () =>
-								"Local AI could not read these instructions. Retry or use numbered lines and Review steps."
+								mode === "paste"
+									? "Local AI could not read these instructions. Retry or use numbered lines and Review steps."
+									: "Local AI could not read this excerpt. Retry or choose lines manually."
 							}
 						/>
 					)}
@@ -170,7 +281,7 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 										...r,
 										needs: index ? [index - 1] : [],
 									}));
-								start(create(name, rows));
+								start(create(name, rows, undefined, imported?.source));
 							}}
 						>
 							Start journey

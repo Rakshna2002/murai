@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { categories, copy, steps, extras } from "./content";
+import { intakeSource, type IntakeSource } from "./intake-source";
 const item = z.object({
 	title: z.string().trim().min(1).max(220),
 	ref: z.string().max(64),
@@ -22,6 +23,7 @@ const journey = z.object({
 	version: z.literal(1),
 	name: z.string().trim().min(1).max(80),
 	rows: graph,
+	source: intakeSource.optional(),
 	done: z.array(z.number().int()).max(30),
 	checks: z.array(z.string()).max(100),
 	notes: z.record(z.string(), z.string().max(1500)),
@@ -40,12 +42,14 @@ export function create(
 	name: string,
 	rows: z.infer<typeof graph>,
 	id: string = crypto.randomUUID(),
+	source?: IntakeSource,
 ): Journey {
 	return journey.parse({
 		id,
 		name,
 		version: 1,
 		rows,
+		...(source ? { source } : {}),
 		done: [],
 		checks: [],
 		notes: {},

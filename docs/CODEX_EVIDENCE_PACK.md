@@ -15,3 +15,7 @@ The initial npm command picked up parent packages. A project-local manifest and 
 ## Local AI intake and recovery
 
 Codex connected the guest app to the installed local Ollama service and added source-line selection from pasted instructions. Model output is limited to validated references. Learners can edit or exclude draft steps before saving. Model suggestions cannot authorize recovery paths. The attempted 3B download failed during transfer, so the live check used the 0.5B model. A live misclassification prompted a disagreement notice that retains the user's selection. See [test evidence](EVALUATION_RESULTS.md) for the tested cases and limits.
+
+## PDF and official URL intake
+
+Used the PDF skill workflow to render the test fixture and inspect the page reference. Added browser-worker text extraction, an allowlist, pinned public DNS resolution, source fingerprints and excerpt review. npm audit identified an affected PDF.js release and transitive selector packages in Cheerio. Updated to PDF.js 6 and used parse5. The install audit reported zero known vulnerabilities. The archived Ministry FAQ returned 404 from the host, so the new catalog excludes it. See [test evidence](EVALUATION_RESULTS.md) for live Ollama results.

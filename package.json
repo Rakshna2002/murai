@@ -6,16 +6,19 @@
 		"dev": "vite",
 		"build": "tsc --noEmit && vite build",
 		"test": "vitest run",
-		"lint": "biome lint src",
+		"lint": "biome lint src server vite.config.ts",
 		"e2e": "node browser.mjs",
-		"release": "npm run build && node package-release.mjs",
+		"release": "npm run build && vite build --mode standalone --outDir .tmp/standalone && node package-release.mjs",
 		"dev:ai": "vite --mode local-ai --host 127.0.0.1"
 	},
 	"dependencies": {
 		"@fontsource-variable/dm-sans": "latest",
 		"@fontsource-variable/fraunces": "latest",
 		"idb-keyval": "latest",
+		"ipaddr.js": "^2.5.0",
 		"lucide-react": "latest",
+		"parse5": "^8.1.1",
+		"pdfjs-dist": "^6.5.438",
 		"react": "^19",
 		"react-dom": "^19",
 		"zod": "^4"

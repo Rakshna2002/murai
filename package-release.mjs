@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-const read = (path) => readFileSync("dist" + path, "utf8");
+const read = (path) => readFileSync(".tmp/standalone" + path, "utf8");
 let html = read("/index.html");
 const css = read(html.match(/href="([^"]+.css)"/)[1]).replace(
 	/url\(["']?(\/[^"')]+)["']?\)/g,
@@ -9,7 +9,7 @@ const css = read(html.match(/href="([^"]+.css)"/)[1]).replace(
 			"url(data:" +
 			mime +
 			";base64," +
-			readFileSync("dist" + path).toString("base64") +
+			readFileSync(".tmp/standalone" + path).toString("base64") +
 			")"
 		);
 	},

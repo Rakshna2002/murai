@@ -4,10 +4,11 @@
 		"target": "ES2022",
 		"module": "ESNext",
 		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
 		"jsx": "react-jsx",
 		"types": ["vite/client"],
 		"skipLibCheck": true,
 		"noEmit": true
 	},
-	"include": ["src"]
+	"include": ["src", "server", "vite.config.ts"]
 }

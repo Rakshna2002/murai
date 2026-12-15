@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { categories } from "./content";
 import { graph, suggest } from "./engine";
+import { excerptLimit } from "./intake-source";
 type Classifier = (text: string, signal: AbortSignal) => Promise<number>;
 export const fallback: Classifier = async (text) => suggest(text);
 export const model = import.meta.env.VITE_OLLAMA_MODEL?.trim();
@@ -33,7 +34,7 @@ export const local: Classifier = async (text, signal) => {
 	);
 };
 
-export const intakeLimit = 2400;
+export const intakeLimit = excerptLimit;
 const lineLimit = 30;
 const lineNumbers = z.strictObject({
 	lines: z.array(z.number().int().positive()).max(lineLimit),
