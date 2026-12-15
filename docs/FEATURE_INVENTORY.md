@@ -26,7 +26,7 @@ Feature and problem | User acceptance | Implementation and dependencies | Safegu
 ---|---|---|---|---
 PDF, hard to copy | Page-linked preview or clear refusal for scans | Isolated parser worker feeding intake | Signature, byte, page and time limits, no execution, discard buffers | Corrupt and oversized fixtures
 Official URL, manual entry | Approved page yields dated preview or refusal | Restricted server fetcher and manifest | HTTPS allowlist, pinned public destination, no redirects or credentials, bounded body and time | Destination policy and timeout tests
-Ollama, nuanced language | Opt into extraction, explanation, blocker and diagnosis suggestions and interpretation of listed options | Loopback adapter and installed model | Validate schema, quotes and IDs | Live scorecard and malformed output tests
+Ollama, nuanced language | Opt into extraction, explanation, blocker and diagnosis suggestions and interpretation of listed options. Preview covers blocker categories and source-line selection for pasted text. | Loopback adapter and installed model | Validate schema, quotes and IDs | Live scorecard and malformed output tests
 Accounts, device loss | Optional login, settings, recovery, logout and deletion | Managed auth and owner-scoped database | Expiry, origin checks and row policies | Two-user isolation tests
 Guest conversion, duplicate progress | Preview import, resolve conflicts and resume elsewhere | Transactional sync after login | Consent and safe retries | Interrupted migration replay
 Breadth, narrow examples | Navigate reviewed admissions or internship process without code changes | Additional official graph | Independent source review | Second domain trace

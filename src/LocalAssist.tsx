@@ -7,42 +7,74 @@ export function LocalAssist({
 	text: string;
 	choose: (n: number) => void;
 }) {
+	if (!enabled()) return null;
+	return (
+		<LocalRequest
+			description={`Send this description to ${model} on this computer. Avoid private details.`}
+			label="Suggest with local AI"
+			disabled={!text.trim()}
+			request={async (signal) => {
+				const suggestion = await local(text, signal);
+				const keywordSuggestion = await fallback(text, signal);
+				if (signal.aborted) return;
+				if (keywordSuggestion !== 7 && keywordSuggestion !== suggestion) {
+					return "Local model suggestion differs from the keyword match. Review and confirm the issue below.";
+				}
+				choose(suggestion);
+			}}
+			success="Local model suggestion. Confirm the issue below."
+			recover={async (signal) => {
+				choose(await fallback(text, signal));
+				return "Local model unavailable or output invalid. Using keywords.";
+			}}
+		/>
+	);
+}
+
+export function LocalRequest({
+	description,
+	label,
+	disabled,
+	request,
+	success,
+	recover,
+}: {
+	description: string;
+	label: string;
+	disabled: boolean;
+	request: (signal: AbortSignal) => Promise<string | undefined | void>;
+	success: string;
+	recover: (signal: AbortSignal) => Promise<string>;
+}) {
 	const active = useRef<AbortController | null>(null);
 	const [status, set] = useState("");
 	useEffect(() => () => active.current?.abort(), []);
-	if (!enabled()) return null;
 	const busy = status === "Checking local model…";
 	async function run() {
 		const control = new AbortController();
 		active.current = control;
 		const signal = AbortSignal.any([
 			control.signal,
-			AbortSignal.timeout(15000),
+			AbortSignal.timeout(45000),
 		]);
 		set("Checking local model…");
 		try {
-			const choice = await local(text, signal);
-			if (!signal.aborted) {
-				choose(choice);
-				set("Local model suggestion. Confirm the issue below.");
-			}
+			const notice = await request(signal);
+			if (!signal.aborted) set(notice ?? success);
 		} catch {
 			if (!control.signal.aborted) {
-				choose(await fallback(text, signal));
-				set("Local model unavailable or output invalid. Using keywords.");
+				const notice = await recover(signal);
+				if (!control.signal.aborted) set(notice);
 			}
 		}
 	}
 	return (
 		<>
-			<p>
-				Send only this description to {model} on this computer. Do not include
-				private details.
-			</p>
+			<p>{description}</p>
 			<button
 				type="button"
 				className="outline"
-				disabled={!text.trim()}
+				disabled={!busy && disabled}
 				onClick={() => {
 					if (busy) {
 						active.current?.abort();
@@ -50,7 +82,7 @@ export function LocalAssist({
 					} else void run();
 				}}
 			>
-				{busy ? "Cancel" : "Suggest with local AI"}
+				{busy ? "Cancel" : label}
 			</button>
 			<p role="status">{status}</p>
 		</>

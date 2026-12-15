@@ -9,3 +9,5 @@
 
 ## Current checkpoint
 Local preview running through R1a–d with eight automated engine cases and guest browser flow. Live scholarship audit, full release gates and public hosting open. Optional R2 local classification adapter brought forward. Live model checks still pending.
+
+The source and commit history are now on GitHub. Live smoke tests cover blocker suggestions and source-line selection from pasted text with Ollama. Model evaluation on representative inputs, PDF ingestion, official URL ingestion, account sync and broader model extraction remain open.

@@ -57,7 +57,7 @@ test("mixed statuses require clarification", () => {
 	expect(suggest("Rejected or defective")).toBe(7);
 	expect(suggest("Rejected")).toBe(9);
 });
-import { decode, fallback } from "./provider";
+import { decode, fallback, readSelection } from "./provider";
 test("accept only allowlisted model proposals", async () => {
 	expect(decode('{"category":"Document issue"}')).toBe(2);
 	for (const s of [
@@ -69,4 +69,25 @@ test("accept only allowlisted model proposals", async () => {
 	expect(
 		await fallback("missing certificate", new AbortController().signal),
 	).toBe(2);
+});
+
+test("model intake can only select existing usable lines in source order", () => {
+	const raw =
+		"Program information\r\nPrepare a transcript.\r\n\r\nSubmit the form.";
+	expect(readSelection(raw, '{"lines":[4,2]}')).toEqual({
+		rows: [
+			{ title: "Prepare a transcript.", ref: "Line 2", needs: [] },
+			{ title: "Submit the form.", ref: "Line 4", needs: [0] },
+		],
+		omitted: 1,
+	});
+	expect(readSelection(raw, '{"lines":[]}').rows).toEqual([]);
+	for (const output of [
+		'{"lines":[2,2]}',
+		'{"lines":[3]}',
+		'{"lines":[5]}',
+		'{"lines":[2],"title":"New waiver"}',
+	]) {
+		expect(() => readSelection(raw, output)).toThrow();
+	}
 });

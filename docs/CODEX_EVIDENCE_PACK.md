@@ -11,3 +11,7 @@ For each subsequent commit record task, human decisions, verifiable model settin
 Owner requested the full design and implementation workflow. Codex used public guidance excerpts from UI UX Pro Max, Frontend Design, Emil Design Engineering and Impeccable. These packages were absent locally. Playwright Edge and axe supplied rendered validation. See [design](../DESIGN.md) and [test evidence](EVALUATION_RESULTS.md).
 
 The initial npm command picked up parent packages. A project-local manifest and lockfile isolated dependencies. The first build lacked CSS. After styling and inspection, the desktop landscape seam was softened, guest saving surfaced and a mobile map shortcut added. Axe caught a guest accessible-name mismatch on rerun. Removing the stale label restored agreement. Tests now fail on detected violations. Browser launch needed permission outside the sandbox. No fabricated model or effort selection. No human signoff on the workflow or production deployment.
+
+## Local AI intake and recovery
+
+Codex connected the guest app to the installed local Ollama service and added source-line selection from pasted instructions. Model output is limited to validated references. Learners can edit or exclude draft steps before saving. Model suggestions cannot authorize recovery paths. The attempted 3B download failed during transfer, so the live check used the 0.5B model. A live misclassification prompted a disagreement notice that retains the user's selection. See [test evidence](EVALUATION_RESULTS.md) for the tested cases and limits.

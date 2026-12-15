@@ -26,3 +26,5 @@ Use a warm paper surface, ink typography, teal path and labeled amber interrupti
 
 ## Preview implementation
 The local-only adapter calls a fixed loopback endpoint directly from the local browser after explicit action. No hosted backend yet. IndexedDB holds one validated version-1 library snapshot. There is no migration across future versions yet. The graph requires topological order. Numbered intake creates linear edges. Conditional document tasks are configured for the practice template only.
+
+Local intake sends a bounded, numbered snapshot of the paste. The model returns line numbers only. The adapter rejects unusable or repeated references, copies the exact source text, and preserves source order. The intake dialog lets the learner edit or exclude lines. Each resulting step depends on the preceding selected step. Model selection does not infer dependencies, certify requirements or create recovery rules.

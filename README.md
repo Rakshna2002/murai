@@ -18,8 +18,15 @@ Use Node 24 and npm. Run npm ci, npm run release, then open Murai.html in Edge. 
 
 Review skipped lines. Personal steps have no official verification. Guest → Erase all data removes stored journeys. Shared profiles expose notes and answers. Do not enter identifiers. No syncing or multi-tab conflict resolution.
 
-## Local classifier
-For a local installation running Ollama on 127.0.0.1 port 11434, set VITE_OLLAMA_MODEL in .env.local to an exact installed model tag and restart npm run dev. Use localhost or 127.0.0.1. In Get unstuck choose Suggest with local AI to send the displayed description. Check local service origin permissions if unavailable. No automatic transmission. Suggestions require confirmation. Hosted and standalone builds use keywords. Live inference remains unverified.
+## Local AI
+
+1. Start Ollama locally and download a local model with `ollama pull qwen2.5:0.5b`.
+2. Set `VITE_OLLAMA_MODEL=qwen2.5:0.5b` in `.env.local-ai`. Use the exact installed tag.
+3. Run `npm run dev:ai` and open the loopback URL printed by Vite.
+
+In **New journey**, use **Find steps with local AI** to select action lines from pasted instructions. Review, edit or exclude each line before starting. Murai preserves the source order and creates a personal draft. Check conditions, deadlines and requirements with the issuer. In **Get unstuck**, use **Suggest with local AI** to suggest a blocker category, then confirm the category to see rule-based guidance.
+
+Only the text shown for the selected operation goes to the loopback service after a click. Avoid entering sensitive data. If the model is unavailable, use numbered instructions or the keyword classifier. The default hosted and standalone builds work with those rules.
 
 ## Verify
 Run npm test, npm run lint, npm run release and npm run e2e. The last command requires Microsoft Edge, port 4188 and the built files. For the simulated outage set VITE_OLLAMA_MODEL=test-unavailable during both release and e2e, then rebuild without it.

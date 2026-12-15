@@ -1,4 +1,5 @@
-import { LocalAssist } from "./LocalAssist";
+import { LocalAssist, LocalRequest } from "./LocalAssist";
+import { enabled, intakeLimit, localIntake } from "./provider";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Copy, ExternalLink, X } from "lucide-react";
 import { categories, copy, fields, url } from "./content";
@@ -41,13 +42,16 @@ export function Source() {
 export function Intake({ start }: { start: (j: Journey) => void }) {
 	const [name, setName] = useState(""),
 		[raw, write] = useState(""),
-		[preview, review] = useState<ReturnType<typeof parse>>();
+		[preview, review] = useState<ReturnType<typeof parse>>(),
+		[excluded, setExcluded] = useState<string[]>([]);
+	const canUseLocalAI = enabled();
 	return (
 		<>
 			<p>
-				Make a personal journey from numbered instructions. Murai keeps their
-				order and line numbers. Review conditions and deadlines yourself.{" "}
-				{copy.private}
+				{canUseLocalAI
+					? "Paste instructions and review the suggested action lines, or use numbered steps."
+					: "Number each instruction to build a personal journey."}{" "}
+				Check conditions and deadlines with the issuer. {copy.private}
 			</p>
 			<label>
 				Journey name
@@ -80,36 +84,72 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 					>
 						Review steps <ArrowRight />
 					</button>
+					{canUseLocalAI && (
+						<LocalRequest
+							key={raw}
+							description={`Local AI can pick action lines from up to ${intakeLimit} characters. Only the instructions are sent to Ollama on this computer.`}
+							label="Find steps with local AI"
+							disabled={!name.trim() || !raw.trim() || raw.length > intakeLimit}
+							request={async (signal) => {
+								const draft = await localIntake(raw, signal);
+								if (!signal.aborted) review(draft);
+							}}
+							success="Review the proposed steps."
+							recover={async () =>
+								"Local AI could not read these instructions. Retry or use numbered lines and Review steps."
+							}
+						/>
+					)}
 				</>
 			) : (
 				<>
 					<p role="status">
-						{preview.rows.length} steps found · {preview.omitted} lines skipped.
-						Use up to 30 numbered lines, each under 221 characters. Your steps
-						are unverified.
+						{preview.rows.length - excluded.length} steps selected ·{" "}
+						{preview.omitted} lines skipped. Review the order, conditions and
+						deadlines before continuing. Your steps are unverified.
 					</p>
 					{preview.rows.map((row, i) => (
-						<label key={row.ref}>
-							{row.ref}
-							<input
-								maxLength={220}
-								value={row.title}
-								onChange={(e) =>
-									review({
-										...preview,
-										rows: preview.rows.map((r, n) =>
-											i === n ? { ...r, title: e.target.value } : r,
-										),
-									})
-								}
-							/>
-						</label>
+						<div key={row.ref}>
+							<label>
+								{row.ref}
+								<input
+									maxLength={220}
+									value={row.title}
+									disabled={excluded.includes(row.ref)}
+									onChange={(e) =>
+										review({
+											...preview,
+											rows: preview.rows.map((r, n) =>
+												i === n ? { ...r, title: e.target.value } : r,
+											),
+										})
+									}
+								/>
+							</label>
+							<label className="task">
+								<input
+									type="checkbox"
+									checked={!excluded.includes(row.ref)}
+									onChange={(e) =>
+										setExcluded(
+											e.target.checked
+												? excluded.filter((ref) => ref !== row.ref)
+												: [...excluded, row.ref],
+										)
+									}
+								/>
+								Include {row.ref.toLowerCase()}
+							</label>
+						</div>
 					))}
 					<div className="actions">
 						<button
 							type="button"
 							className="outline"
-							onClick={() => review(undefined)}
+							onClick={() => {
+								setExcluded([]);
+								review(undefined);
+							}}
 						>
 							Edit input
 						</button>
@@ -118,10 +158,20 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 							className="primary"
 							disabled={
 								!name.trim() ||
-								!preview.rows.length ||
-								preview.rows.some((r) => !r.title.trim())
+								preview.rows.length === excluded.length ||
+								preview.rows.some(
+									(r) => !excluded.includes(r.ref) && !r.title.trim(),
+								)
 							}
-							onClick={() => start(create(name, preview.rows))}
+							onClick={() => {
+								const rows = preview.rows
+									.filter((r) => !excluded.includes(r.ref))
+									.map((r, index) => ({
+										...r,
+										needs: index ? [index - 1] : [],
+									}));
+								start(create(name, rows));
+							}}
 						>
 							Start journey
 						</button>
