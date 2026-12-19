@@ -180,12 +180,12 @@
 		}
 	},
 	"reliance": {
-		"sha256": "6fe3d48b50516d418685e8bee82ae15858ededcd4c75cdcc05e6f1942cb593ab"
+		"sha256": "9c478bd77c156fdef58ffb0c750b6715bd371d2a38fdfe7855aec4e5ec2167e9"
 	},
 	"swanath": {
 		"sha256": "97388939821559fe7bbb3f24d6620e36be8afefafc4383a361aaa3e5e1a68613"
 	},
 	"ugc": {
-		"sha256": "50098cccc7ff1c85129b2911a00d38b5a812b526adb0c49ef3cda47c18dbe0a5"
+		"sha256": "d4e503de8f3070c685d6b497405fa23c8aef6180d89ffc345365bbac803d42fb"
 	}
 }
