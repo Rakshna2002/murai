@@ -18,6 +18,8 @@ test("an English nursing goal returns public and private opportunities without t
 		"verified-csss-v1",
 		"verified-hdfc-ecss-v1",
 		"verified-reliance-ug-v1",
+		"verified-depwd-postmatric-v1",
+		"verified-azim-premji-v1",
 	]);
 	expect(scholarshipFit(result.matches[1], "Nursing", result.level)).toContain(
 		"explicitly lists nursing",
@@ -35,12 +37,18 @@ test("course aliases and explicit levels exclude incompatible awards", () => {
 		"verified-pragati-v1",
 		"verified-saksham-v1",
 		"verified-jindal-v1",
+		"verified-depwd-postmatric-v1",
+		"verified-azim-premji-v1",
 	]);
 	expect(
 		findScholarships("I want to be a nurse", "postgraduate").matches.map(
 			(item) => item.templateId,
 		),
-	).toEqual(["verified-hdfc-ecss-v1", "verified-ugc-pg-v1"]);
+	).toEqual([
+		"verified-hdfc-ecss-v1",
+		"verified-ugc-pg-v1",
+		"verified-depwd-postmatric-v1",
+	]);
 	expect(findScholarships("ANM").level).toBe("diploma");
 	expect(findScholarships("PhD in physics").matches).toEqual([]);
 	expect(
@@ -52,17 +60,55 @@ test("every offered government and private match opens a pinned, storable journe
 	const opportunities = new Set([
 		...findScholarships("engineering").matches,
 		...findScholarships("MSc life sciences").matches,
+		...findScholarships("BSc agriculture").matches,
 	]);
-	expect(opportunities.size).toBe(10);
+	expect(opportunities.size).toBe(13);
 	for (const entry of opportunities) {
 		const template = verifiedTemplate(entry.templateId);
 		expect(template?.sourceUrl).toMatch(/^https:/);
-		expect(template?.sha256).toMatch(/^[a-f0-9]{64}$/);
 		if (!template) throw Error("Discovery result has no journey template");
+		if (entry.templateId === "verified-azim-premji-v1") {
+			expect(template.sourceReviewedOn).toBe("20 December 2026");
+			expect(template.sha256).toBeUndefined();
+		} else expect(template.sha256).toMatch(/^[a-f0-9]{64}$/);
 		const journey = startVerified(template);
 		expect(library.parse([journey])).toEqual([journey]);
 		expect(journey.done).toEqual([]);
 	}
+});
+
+test("the new guides keep agriculture, fresh intake, and dated evidence distinct", () => {
+	const agriculture = findScholarships("BSc agricultural engineering");
+	expect(agriculture.subject).toBe("Agriculture");
+	expect(
+		agriculture.matches.some(
+			(entry) => entry.templateId === "verified-icar-nts-ug-v1",
+		),
+	).toBe(true);
+	expect(
+		findScholarships("MSc horticulture").matches.some(
+			(entry) => entry.templateId === "verified-icar-nts-ug-v1",
+		),
+	).toBe(false);
+	const icar = agriculture.matches.find(
+		(entry) => entry.templateId === "verified-icar-nts-ug-v1",
+	);
+	expect(
+		applicationStatus(
+			"verified-icar-nts-ug-v1",
+			"2026-12-20",
+			icar?.windowPurpose,
+		),
+	).toMatchObject({ key: "paperwork", label: "Paperwork window open" });
+	expect(
+		applicationStatus("verified-azim-premji-v1", "2026-12-20"),
+	).toMatchObject({
+		key: "upcoming",
+		detail: expect.stringContaining("10 January 2027"),
+	});
+	expect(applicationStatus("verified-azim-premji-v1", "2027-01-10").key).toBe(
+		"confirm",
+	);
 });
 
 test("targeted sources distinguish MBBS from pharmacy and PG life science from general science", () => {

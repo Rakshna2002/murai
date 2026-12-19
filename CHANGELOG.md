@@ -1,5 +1,7 @@
 # Local preview
 
+Added English search and journeys for ICAR National Talent Scholarship, DEPwD Post Matric Scholarship and the Azim Premji Scholarship. The thirteen opportunities include seven government and six private listings.
+
 Scholarship updater review reports now show before-and-after dates, named NSP listing changes and reasons for manual review.
 
 Added scheduled scholarship source checks that propose reviewed status updates through a GitHub pull request.

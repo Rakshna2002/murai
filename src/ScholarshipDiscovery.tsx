@@ -44,7 +44,14 @@ export function ScholarshipDiscovery({
 	const [openOnly, setOpenOnly] = useState(false);
 	const [result, setResult] = useState<ReturnType<typeof findScholarships>>();
 	const matches = result?.matches
-		.map((entry) => ({ entry, status: applicationStatus(entry.templateId) }))
+		.map((entry) => ({
+			entry,
+			status: applicationStatus(
+				entry.templateId,
+				undefined,
+				entry.windowPurpose,
+			),
+		}))
 		.filter(
 			({ entry, status }) =>
 				(funding === "All" || entry.funding === funding) &&
@@ -169,7 +176,13 @@ export function ScholarshipDiscovery({
 									</p>
 									<p>{scholarshipFit(entry, result.subject, result.level)}</p>
 									<p>{entry.requirements}</p>
-									<p>Source checked {sourcesReviewedOn}.</p>
+									{entry.availabilityContext && (
+										<p>{entry.availabilityContext}</p>
+									)}
+									<p>
+										Source checked{" "}
+										{template.sourceReviewedOn ?? sourcesReviewedOn}.
+									</p>
 									{status.url && status.reviewedOn && (
 										<a
 											className="source"

@@ -1,6 +1,6 @@
 # English scholarship journey sources
 
-Official documents were checked on 19 December 2026. The catalog records the SHA-256 fingerprints of the retrieved FAQ or guide bytes in [the template definitions](../src/verified-journeys.ts). Links can change. Each journey points applicants to the issuing portal for live notices, documents, and eligibility.
+Official sources were checked on 19 and 20 December 2026. Each journey points applicants to the issuing portal for live notices, documents and eligibility. The templates include SHA-256 fingerprints where the FAQ or guide bytes were retrieved. [Template definitions](../src/verified-journeys.ts), [20 December additions](../src/expanded-scholarships.ts)
 
 | Journey | Scope of this review | Official source |
 | --- | --- | --- |
@@ -16,6 +16,9 @@ Official documents were checked on 19 December 2026. The catalog records the SHA
 | Sitaram Jindal Foundation Scholarship | Private funding across several study levels. The FAQ states that applications are accepted throughout its academic year. | [Foundation FAQ and terms](https://app.sitaramjindalfoundation.org/Student/FAQ) |
 | WSP–Foundation For Excellence Scholarship | Private funding for specified first-year engineering, medical and integrated law courses. The program page provides an application link, but a current dated window was not verified. | [WSP–FFE program page](https://ffe.org/ffe-wsp-scholarship-program/) |
 | Reliance Foundation Postgraduate Scholarship | Private funding for selected postgraduate fields. Check the exact program list and current intake with the Foundation. | [Postgraduate scholarship page](https://scholarships.reliancefoundation.org/PG_Scholarship.aspx) |
+| ICAR National Talent Scholarship (UG) | The FAQ describes the qualifying ICAR admission route and an award-letter upload if required for release. The listed NSP window ends 31 December 2026 and covers portal paperwork for qualifying students. | [ICAR FAQ](https://scholarships.gov.in/public/FAQ/FAQsforICAR_NTS-UG_3103.pdf), [NSP scheme listing](https://scholarships.gov.in/All-Scholarships) |
+| Post Matric Scholarship for Students with Disabilities | The department identifies diploma, degree and postgraduate routes and lists disability, UDID and income requirements. The NSP student window ends 31 December 2026. | [DEPwD scheme page](https://depwd.gov.in/en/scholarship-post-matric/), [NSP scheme listing](https://scholarships.gov.in/All-Scholarships) |
+| Azim Premji Scholarship | The foundation lists fresh Round 2 submissions for 10–31 January 2027 and publishes eligibility for girls entering first-year degrees or diplomas in covered states and union territories. The date and eligibility sections were reviewed on the rendered page. The direct request returned 403, so there is no byte fingerprint. Confirm the eligible admission year with the foundation if in doubt because its eligibility section and FAQ give different years. | [Foundation applications and eligibility](https://azimpremjifoundation.org/what-we-do/education/azim-premji-scholarship/applications/) |
 
 ## Application availability
 

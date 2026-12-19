@@ -1,4 +1,16 @@
 export const sources = {
+	icar: {
+		kind: "pdf",
+		url: "https://scholarships.gov.in/public/FAQ/FAQsforICAR_NTS-UG_3103.pdf",
+	},
+	depwd: {
+		kind: "html",
+		url: "https://depwd.gov.in/en/scholarship-post-matric/",
+	},
+	azim: {
+		kind: "html",
+		url: "https://azimpremjifoundation.org/what-we-do/education/azim-premji-scholarship/applications/",
+	},
 	nsp: { kind: "html", url: "https://scholarships.gov.in/All-Scholarships" },
 	csss: {
 		kind: "pdf",
@@ -44,6 +56,10 @@ const technicalTitles = (name) =>
 	["degree", "diploma"].map((level) => `aicte ${name} technical ${level}`);
 
 export const nspTitles = {
+	"verified-icar-nts-ug-v1": ["icar national talent scholarship nts ug"],
+	"verified-depwd-postmatric-v1": [
+		"post matric scholarship for students with disabilities",
+	],
 	"verified-csss-v1": [
 		"pm usp central sector scheme of scholarship for college and university students csss",
 	],
@@ -58,6 +74,9 @@ export const nspTitles = {
 };
 
 export const reviewNames = {
+	"verified-icar-nts-ug-v1": "ICAR National Talent Scholarship · Undergraduate",
+	"verified-depwd-postmatric-v1":
+		"Post-Matric Scholarship for Students with Disabilities",
 	"verified-csss-v1": "PM-USP CSSS",
 	"verified-swanath-v1": "AICTE Swanath",
 	"verified-pragati-v1": "AICTE Pragati",

@@ -1,4 +1,5 @@
 import { additionalScholarshipTemplates } from "./additional-scholarships";
+import { expandedScholarshipTemplates } from "./expanded-scholarships";
 
 type VerifiedStep = {
 	title: string;
@@ -15,7 +16,8 @@ export type VerifiedTemplate = {
 	overview: string;
 	sourceUrl: string;
 	sourceLabel: string;
-	sha256: string;
+	sha256?: string;
+	sourceReviewedOn?: string;
 	portalUrl: string;
 	steps: VerifiedStep[];
 };
@@ -329,6 +331,7 @@ export function verifiedTemplate(id: string) {
 	return (
 		verifiedTemplates.find((template) => template.id === id) ??
 		privateScholarshipTemplates.find((template) => template.id === id) ??
-		additionalScholarshipTemplates.find((template) => template.id === id)
+		additionalScholarshipTemplates.find((template) => template.id === id) ??
+		expandedScholarshipTemplates.find((template) => template.id === id)
 	);
 }

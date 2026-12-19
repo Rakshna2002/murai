@@ -35,13 +35,17 @@ export function formatCalendarDay(day: string) {
 export function applicationStatus(
 	templateId: string,
 	today = indiaCalendarDay(),
+	windowPurpose?: "award-paperwork",
 ) {
 	const listing = evidence[templateId];
 	const source = { url: listing?.url, reviewedOn: listing?.reviewedOn };
 	const uncertain = {
 		key: "confirm",
 		label: "Confirm with provider",
-		detail: "Check the provider’s current application window.",
+		detail:
+			windowPurpose === "award-paperwork"
+				? "Check the current NSP paperwork window."
+				: "Check the provider’s current application window.",
 		...source,
 	} as const;
 	if (!listing || today < listing.reviewedOn) return uncertain;
@@ -70,6 +74,14 @@ export function applicationStatus(
 			key: "upcoming",
 			label: "Upcoming",
 			detail: `The published opening date is ${formatCalendarDay(listing.starts)}.`,
+			...source,
+		} as const;
+	}
+	if (windowPurpose === "award-paperwork") {
+		return {
+			key: "paperwork",
+			label: "Paperwork window open",
+			detail: `The published NSP paperwork deadline is ${formatCalendarDay(listing.ends)}.`,
 			...source,
 		} as const;
 	}

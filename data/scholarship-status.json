@@ -40,6 +40,27 @@
 		"url": "https://www.parivartanecss.com/",
 		"reviewedOn": "2026-12-19"
 	},
+	"verified-icar-nts-ug-v1": {
+		"kind": "window",
+		"starts": "2026-06-01",
+		"ends": "2026-12-31",
+		"url": "https://scholarships.gov.in/All-Scholarships",
+		"reviewedOn": "2026-12-20"
+	},
+	"verified-depwd-postmatric-v1": {
+		"kind": "window",
+		"starts": "2026-07-25",
+		"ends": "2026-12-31",
+		"url": "https://scholarships.gov.in/All-Scholarships",
+		"reviewedOn": "2026-12-20"
+	},
+	"verified-azim-premji-v1": {
+		"kind": "window",
+		"starts": "2027-01-10",
+		"ends": "2027-01-31",
+		"url": "https://azimpremjifoundation.org/what-we-do/education/azim-premji-scholarship/applications/",
+		"reviewedOn": "2026-12-20"
+	},
 	"verified-jindal-v1": {
 		"kind": "rolling",
 		"url": "https://app.sitaramjindalfoundation.org/Student/FAQ",
