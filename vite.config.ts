@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, normalizePath } from "vite";
 import { officialMiddleware } from "./server/official-intake.ts";
+import { ocrAssets } from "./server/ocr-assets.ts";
 
 export default defineConfig(({ mode }) => ({
 	resolve: {
@@ -12,6 +13,7 @@ export default defineConfig(({ mode }) => ({
 		},
 	},
 	plugins: [
+		...(mode === "standalone" ? [] : [ocrAssets()]),
 		{
 			name: "murai-official-intake",
 			configureServer(server) {

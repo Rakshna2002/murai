@@ -32,7 +32,7 @@ Only the text shown for the selected operation goes to the loopback service afte
 
 Open **New journey** and choose a source type.
 
-- **PDF document** reads selectable text in the browser. Use a PDF up to 8 MB and 25 pages. Scans require OCR before import. Password-protected files are unsupported.
+- **PDF document** reads selectable text and recognizes English text on up to 10 image-only pages in the web build. Use a PDF up to 8 MB and 25 pages. Review excerpts labeled **OCR** against the original before saving steps. The single-file build supports selectable text. Password-protected PDFs are unsupported.
 - **Official URL** uses the local Murai server. It accepts the listed Nagaland scholarship guide and National Scholarship Portal OTR FAQ. Use pasted instructions or download a public PDF for other sources. Static hosting and the standalone file omit official URL fetching.
 - Pick an excerpt and choose **Find steps with local AI** or **Choose lines manually**. Use **Keep steps and review another excerpt** to collect steps from more pages or sections. Murai combines up to 30 steps in source order and retains their references. Review the full source for conditions or requirements that the draft may miss. Only the approved draft is stored if you enable device saving.
 

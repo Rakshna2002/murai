@@ -169,6 +169,23 @@ try {
 		'<div style="height:120px;width:120px;background:#143a39"></div>',
 	);
 	const imageOnly = await sheet.pdf({ format: "A4", printBackground: true });
+	const raster = await sheet.evaluate(() => {
+		const canvas = document.createElement("canvas");
+		canvas.width = 1200;
+		canvas.height = 240;
+		const context = canvas.getContext("2d");
+		context.fillStyle = "white";
+		context.fillRect(0, 0, canvas.width, canvas.height);
+		context.fillStyle = "black";
+		context.font = "56px Arial";
+		context.fillText("Submit the application form.", 40, 110);
+		return canvas.toDataURL();
+	});
+	await sheet.setContent(`<img src="${raster}" style="width:100%" alt="">`);
+	const scan = await sheet.pdf({
+		path: "screens/scanned-intake.pdf",
+		format: "A4",
+	});
 	await sheet.close();
 	const intake = await browser.newPage({
 		viewport: { width: 390, height: 844 },
@@ -200,8 +217,8 @@ try {
 	await command("Read PDF");
 	await intake
 		.getByRole("alert")
-		.filter({ hasText: "No selectable text found" })
-		.waitFor();
+		.filter({ hasText: "No readable text found" })
+		.waitFor({ timeout: 25000 });
 	await intake.getByLabel("Instruction PDF").setInputFiles({
 		name: "instruction-test.pdf",
 		mimeType: "application/pdf",
@@ -230,13 +247,45 @@ try {
 	await command("Choose lines manually");
 	await intake.getByLabel("Include page 1 · line 2").check();
 	await command("Start journey");
-	await intake.getByText("Page 1 · Line 2 · Unverified personal step").waitFor();
+	await intake
+		.getByText("Page 1 · Line 2 · Unverified personal step")
+		.waitFor();
 	await command("Mark complete");
 	await intake
 		.getByText("Page 2 · Line 1 · Unverified personal step")
 		.waitFor();
 	await intake.getByText(/Source fingerprint/).waitFor();
 	console.log("PDF import, multi-excerpt ordering and page provenance passed");
+	await openIntake("pdf");
+	await intake.getByLabel("Instruction PDF").setInputFiles({
+		name: "scanned-instructions.pdf",
+		mimeType: "application/pdf",
+		buffer: scan,
+	});
+	await command("Read PDF");
+	await intake
+		.getByLabel("Source excerpt")
+		.selectOption({ label: "Page 1 (OCR)" }, { timeout: 25000 });
+	await intake.getByText(/Some pages use OCR/).waitFor();
+	const recognized = await intake.locator("details pre").textContent();
+	assert.equal(recognized.trim(), "Submit the application form.");
+	await command(
+		process.env.MURAI_E2E_LIVE
+			? "Find steps with local AI"
+			: "Choose lines manually",
+	);
+	const scannedLine = intake.getByLabel("Page 1 (OCR) · Line 1", {
+		exact: true,
+	});
+	await scannedLine.waitFor({ timeout: 46000 });
+	assert.equal(await scannedLine.inputValue(), "Submit the application form.");
+	if (!process.env.MURAI_E2E_LIVE)
+		await intake.getByLabel("Include page 1 (ocr) · line 1").check();
+	await command("Start journey");
+	await intake
+		.getByText("Page 1 (OCR) · Line 1 · Unverified personal step")
+		.waitFor();
+	console.log("Image-only scan recognition and source-linked intake passed");
 	if (process.env.MURAI_E2E_LIVE) {
 		const denied = await intake.request.post(
 			"http://127.0.0.1:4188/api/intake/official",

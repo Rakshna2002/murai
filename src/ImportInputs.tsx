@@ -6,7 +6,8 @@ import {
 	excerptsFrom,
 	type ImportedText,
 } from "./intake-source";
-import { readPdf } from "./read-pdf";
+import { canScanPdf, pdfNotice, readPdf } from "./read-pdf";
+import { scanPageLimit } from "./pdf-messages";
 
 export function canFetchOfficial() {
 	return (
@@ -18,6 +19,7 @@ export function canFetchOfficial() {
 async function importOfficial(
 	value: string,
 	signal: AbortSignal,
+	progress: (message: string) => void,
 ): Promise<ImportedText> {
 	const approved = findOfficialSource(value);
 	if (!approved) throw Error("Choose one of the supported official URLs.");
@@ -51,13 +53,13 @@ async function importOfficial(
 			throw Error("The official page had no readable text.");
 		return { source, excerpts };
 	}
-	const pdf = await readPdf(await response.blob(), signal);
+	const pdf = await readPdf(await response.blob(), signal, progress);
 	if (source.sha256 !== pdf.sha256)
 		throw Error("The downloaded PDF did not match the source fingerprint.");
 	return {
 		source,
 		excerpts: excerptsFrom(pdf.parts),
-		warning: pdf.blank ? "Some pages had no selectable text." : undefined,
+		warning: pdfNotice(pdf),
 	};
 }
 
@@ -72,6 +74,7 @@ export function ImportInputs({
 	const [url, setUrl] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
+	const [progress, setProgress] = useState("");
 	const active = useRef<AbortController>(null);
 	useEffect(() => () => active.current?.abort(), []);
 
@@ -80,22 +83,23 @@ export function ImportInputs({
 		active.current = controller;
 		setBusy(true);
 		setError("");
+		setProgress("Reading source…");
 		try {
 			const signal = AbortSignal.any([
 				controller.signal,
-				AbortSignal.timeout(35_000),
+				AbortSignal.timeout(canScanPdf ? 140_000 : 35_000),
 			]);
 			if (mode === "official") {
-				const doc = await importOfficial(url, signal);
+				const doc = await importOfficial(url, signal, setProgress);
 				signal.throwIfAborted();
 				done(doc);
 			} else if (file) {
-				const pdf = await readPdf(file, signal);
+				const pdf = await readPdf(file, signal, setProgress);
 				signal.throwIfAborted();
 				done({
 					source: { kind: "pdf", sha256: pdf.sha256 },
 					excerpts: excerptsFrom(pdf.parts),
-					warning: pdf.blank ? "Some pages had no selectable text." : undefined,
+					warning: pdfNotice(pdf),
 				});
 			}
 		} catch (failure) {
@@ -130,8 +134,11 @@ export function ImportInputs({
 						/>
 					</label>
 					<p>
-						Use a text PDF up to 8 MB and 25 pages. Choose the relevant excerpt
-						before sending text to Ollama.
+						Use a PDF up to 8 MB and 25 pages.{" "}
+						{canScanPdf
+							? `Murai can read up to ${scanPageLimit} scanned pages in English on this device.`
+							: "Open the web app for scanned PDFs."}{" "}
+						Choose the relevant excerpt before sending text to Ollama.
 					</p>
 				</>
 			) : (
@@ -197,7 +204,7 @@ export function ImportInputs({
 					</button>
 				)}
 			</div>
-			{busy && <p role="status">Reading source…</p>}
+			{busy && <p role="status">{progress}</p>}
 			{error && <p role="alert">{error}</p>}
 		</>
 	);
