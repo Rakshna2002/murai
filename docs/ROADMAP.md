@@ -18,4 +18,4 @@ Scholarship discovery is part of the English core. The search catalog has nine g
 
 Discovery validation now includes sample learner goals, keyboard search and recovery from filters that hide every match. Moderated sessions with students are pending. [Learner session guide](DISCOVERY_LEARNER_TEST.md)
 
-The account phase has a configured-web preview of email-code sign-in, private progress copying and restore previews. A staging project, real delivery and isolation smoke tests, and self-serve account identity deletion remain open. [Account setup and verification](ACCOUNT_PROGRESS.md)
+The account phase has a configured-web preview of email-code sign-in, private progress copying and restore previews. Staging verified these flows with test inbox delivery. Self-serve account deletion is implemented with a server-side function. Hosted deletion verification and delivery to real inboxes remain open. [Account setup and verification](ACCOUNT_PROGRESS.md)

@@ -103,4 +103,13 @@ export const accountText = {
 	erased: "Account progress erased.",
 	writeError:
 		"The change could not be confirmed. Check the account copy before trying again.",
+	deleteAccount: "Delete my account",
+	deleteWarning:
+		"This permanently deletes your Murai sign-in and all progress saved to your account. Journeys stored on this device remain available.",
+	deleteLabel: "Type DELETE to confirm",
+	deleteConfirm: "Permanently delete account",
+	deleteSuccess:
+		"Account deleted. Journeys on this device are still available.",
+	deleteError:
+		"Account deletion could not be confirmed. Check your connection and sign in again if needed before retrying.",
 };

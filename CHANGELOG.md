@@ -1,5 +1,7 @@
 # Local preview
 
+Added self-serve deletion for configured accounts. The server verifies the caller and removes the sign-in and cloud progress. Device journeys remain available.
+
 Added optional email-code sign-in and explicit transfer of verified journey progress between devices for configured Supabase web previews. Added revision checks, account progress erasure, and device restore previews.
 
 Improved recognition of course abbreviations and subject names. Study-level changes refresh existing results, and learners can clear funding and availability filters when the filtered list is empty.

@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	accountClient,
+	deleteAccount,
 	readAccountCopy,
 	writeAccountCopy,
 } from "./account-client";
+import { accountDeletionAvailable } from "./account-config";
 import {
 	type AccountCopy,
 	previewProgressRestore,
@@ -31,6 +33,9 @@ export default function AccountProgressPanel({
 	const [busy, setBusy] = useState(false);
 	const [status, setStatus] = useState("");
 	const [error, setError] = useState("");
+	const [showDeletion, setShowDeletion] = useState(false);
+	const [deletionText, setDeletionText] = useState("");
+	const deletionButton = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
 		const {
 			data: { subscription },
@@ -38,7 +43,11 @@ export default function AccountProgressPanel({
 			const user = session?.user;
 			setSignedIn(user?.email ? { id: user.id, email: user.email } : null);
 			setReady(true);
-			if (event === "SIGNED_IN" || event === "SIGNED_OUT") setCloud(undefined);
+			if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+				setCloud(undefined);
+				setShowDeletion(false);
+				setDeletionText("");
+			}
 		});
 		return () => subscription.unsubscribe();
 	}, []);
@@ -77,6 +86,24 @@ export default function AccountProgressPanel({
 			setCloud({ revision, progress });
 			setStatus(erase ? accountText.erased : accountText.saved);
 		}, accountText.writeError);
+	}
+
+	async function removeAccount() {
+		if (!signedIn || busy || deletionText !== "DELETE") return;
+		await run(async () => {
+			await deleteAccount(signedIn.id);
+			// The server deletion has succeeded. Local sign-out clears the SDK session
+			// even if the deleted account can no longer acknowledge sign-out.
+			await accountClient()
+				.auth.signOut({ scope: "local" })
+				.catch(() => undefined);
+			setSignedIn(null);
+			setCloud(undefined);
+			setEmail("");
+			setShowDeletion(false);
+			setDeletionText("");
+			setStatus(accountText.deleteSuccess);
+		}, accountText.deleteError);
 	}
 
 	return (
@@ -266,6 +293,61 @@ export default function AccountProgressPanel({
 								>
 									Erase account progress
 								</button>
+							)}
+						</>
+					)}
+					{accountDeletionAvailable && (
+						<>
+							<button
+								type="button"
+								disabled={busy}
+								ref={deletionButton}
+								aria-expanded={showDeletion}
+								aria-controls="account-deletion-confirmation"
+								onClick={() => {
+									setShowDeletion(!showDeletion);
+									setDeletionText("");
+								}}
+							>
+								{accountText.deleteAccount}
+							</button>
+							{showDeletion && (
+								<form
+									id="account-deletion-confirmation"
+									onSubmit={(event) => {
+										event.preventDefault();
+										void removeAccount();
+									}}
+								>
+									<p>{accountText.deleteWarning}</p>
+									<label>
+										{accountText.deleteLabel}
+										<input
+											type="text"
+											value={deletionText}
+											onChange={(event) => setDeletionText(event.target.value)}
+											autoComplete="off"
+											disabled={busy}
+										/>
+									</label>
+									<button
+										type="submit"
+										disabled={busy || deletionText !== "DELETE"}
+									>
+										{accountText.deleteConfirm}
+									</button>
+									<button
+										type="button"
+										disabled={busy}
+										onClick={() => {
+											setShowDeletion(false);
+											setDeletionText("");
+											deletionButton.current?.focus();
+										}}
+									>
+										Cancel
+									</button>
+								</form>
 							)}
 						</>
 					)}

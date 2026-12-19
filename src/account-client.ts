@@ -70,3 +70,16 @@ export async function writeAccountCopy(
 	if (error) throw error;
 	return z.uuid().nullable().parse(data);
 }
+
+export async function deleteAccount(userId: string) {
+	const database = await accountDataClient(userId);
+	const { data, error } = await database.functions.invoke(
+		"murai-delete-account",
+		{
+			method: "POST",
+			headers: { "x-murai-confirm": "delete-account" },
+		},
+	);
+	if (error) throw error;
+	z.strictObject({ deleted: z.literal(true) }).parse(data);
+}
