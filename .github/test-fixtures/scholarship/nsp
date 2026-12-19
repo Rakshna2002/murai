@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><title>Simulation-only scholarship updater fixture</title></head>
+<body><main>
+<p>This synthetic notice tests the Murai scholarship updater on an isolated branch. These dates are fictitious and are not an official scholarship notice.</p>
+<div>
+<h6>PM-USP – Central Sector Scheme Of Scholarship For College And University Students (CSSS) (Merit Based Scheme)</h6>
+<span>Scheme Open from : 02-06-2026</span>
+<span>Student Application Open till : 15-01-2027</span>
+<span>Institute Verification Open till: 15-02-2027</span>
+</div>
+</main></body></html>
