@@ -9,7 +9,7 @@ Use Node 24 and npm. Run npm ci, npm run release, then open Murai.html in Edge. 
 ## Try it
 Choose **Find scholarships** and type an English goal such as “I want to study BSc Nursing.” Search compares the course and study level with Murai’s reviewed government and private listings. Check the provider’s current criteria and intake dates, then start or resume the matching application journey.
 
-Use **Open applications only** to find opportunities with a current published window or a provider-confirmed rolling intake. Search covers thirteen reviewed opportunities. Each result shows its dated status evidence, and the ICAR guide explains what its published paperwork window covers. [Source register](docs/VERIFIED_JOURNEYS.md)
+Use **Open applications only** to find opportunities with a current published application window or a provider-confirmed rolling intake. Search covers sixteen reviewed opportunities. Results flag residence requirements where they apply, and distinguish application windows from renewal dates and award paperwork. [Source register](docs/VERIFIED_JOURNEYS.md)
 
 See [the scholarship updater runbook](docs/SCHOLARSHIP_UPDATER.md) for scheduled source checks and reviewing proposed catalog changes.
 

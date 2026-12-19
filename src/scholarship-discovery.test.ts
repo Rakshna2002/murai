@@ -20,6 +20,7 @@ test("an English nursing goal returns public and private opportunities without t
 		"verified-reliance-ug-v1",
 		"verified-depwd-postmatric-v1",
 		"verified-azim-premji-v1",
+		"verified-nec-merit-v1",
 	]);
 	expect(scholarshipFit(result.matches[1], "Nursing", result.level)).toContain(
 		"explicitly lists nursing",
@@ -39,6 +40,9 @@ test("course aliases and explicit levels exclude incompatible awards", () => {
 		"verified-jindal-v1",
 		"verified-depwd-postmatric-v1",
 		"verified-azim-premji-v1",
+		"verified-nec-merit-v1",
+		"verified-mahadbt-dte-ebc-v1",
+		"verified-tata-pankh-v1",
 	]);
 	expect(
 		findScholarships("I want to be a nurse", "postgraduate").matches.map(
@@ -48,9 +52,12 @@ test("course aliases and explicit levels exclude incompatible awards", () => {
 		"verified-hdfc-ecss-v1",
 		"verified-ugc-pg-v1",
 		"verified-depwd-postmatric-v1",
+		"verified-nec-merit-v1",
 	]);
 	expect(findScholarships("ANM").level).toBe("diploma");
-	expect(findScholarships("PhD in physics").matches).toEqual([]);
+	expect(
+		findScholarships("PhD in physics").matches.map((entry) => entry.templateId),
+	).toEqual(["verified-nec-merit-v1"]);
 	expect(
 		findScholarships("I want to learn underwater welding").matches,
 	).toEqual([]);
@@ -62,7 +69,7 @@ test("every offered government and private match opens a pinned, storable journe
 		...findScholarships("MSc life sciences").matches,
 		...findScholarships("BSc agriculture").matches,
 	]);
-	expect(opportunities.size).toBe(13);
+	expect(opportunities.size).toBe(16);
 	for (const entry of opportunities) {
 		const template = verifiedTemplate(entry.templateId);
 		expect(template?.sourceUrl).toMatch(/^https:/);
@@ -118,6 +125,24 @@ test("targeted sources distinguish MBBS from pharmacy and PG life science from g
 	expect(ids("pharmacy")).not.toContain("verified-ffe-wsp-v1");
 	expect(ids("MSc life sciences")).toContain("verified-reliance-pg-v1");
 	expect(ids("MSc physics")).not.toContain("verified-reliance-pg-v1");
+});
+
+test("regional routes and a deadline without a confirmed window remain distinct", () => {
+	const ids = (query: string) =>
+		findScholarships(query).matches.map((entry) => entry.templateId);
+	expect(ids("BTech engineering")).toContain("verified-mahadbt-dte-ebc-v1");
+	expect(ids("BTech engineering")).not.toContain("verified-tata-pankh-v1");
+	expect(ids("BCom")).toContain("verified-tata-pankh-v1");
+	expect(ids("BCom")).not.toContain("verified-mahadbt-dte-ebc-v1");
+	expect(applicationStatus("verified-nec-merit-v1", "2026-12-20").key).toBe(
+		"confirm",
+	);
+	expect(
+		applicationStatus("verified-tata-pankh-v1", "2026-12-20"),
+	).toMatchObject({
+		key: "confirm",
+		detail: expect.stringContaining("31 December 2026"),
+	});
 });
 
 test("availability respects dated evidence, India midnight, and stale or missing confirmation", () => {

@@ -3,6 +3,8 @@ import type { VerifiedTemplate } from "./verified-journeys";
 const nsp = "https://scholarships.gov.in/All-Scholarships";
 export const azimScholarshipUrl =
 	"https://azimpremjifoundation.org/what-we-do/education/azim-premji-scholarship/applications/";
+const pankhApplications =
+	"https://www.buddy4study.com/page/the-tata-capital-pankh-scholarship-programme";
 
 export const expandedScholarshipTemplates: readonly VerifiedTemplate[] = [
 	{
@@ -101,6 +103,108 @@ export const expandedScholarshipTemplates: readonly VerifiedTemplate[] = [
 				ref: "Application page · Round 2 notice",
 				detail:
 					"Check the published Round 2 dates and submit through the foundation during that window. Renewal dates are published separately.",
+			},
+		],
+	},
+	{
+		id: "verified-nec-merit-v1",
+		name: "North Eastern Council Merit Scholarship",
+		jurisdiction: "Central · Northeast residents",
+		authority:
+			"North Eastern Council, Ministry of Development of North Eastern Region",
+		overview:
+			"For permanent residents of a North Eastern state studying at a recognized institution in India. Check fresh and renewal dates for your route on NSP.",
+		sourceUrl:
+			"https://scholarships.gov.in/public/schemeGuidelines/NEC_1234_G.pdf",
+		sourceLabel: "NEC Merit Scholarship rules",
+		sourceReviewedOn: "20 December 2026",
+		sha256: "e775f6a088f83a09e81d629290b1a2bbc4f2f91c382c38f8cb473d987736e662",
+		portalUrl: nsp,
+		steps: [
+			{
+				title: "Check the Northeast residence and course rules",
+				ref: "NEC rules §§2–3",
+				detail:
+					"Check permanent residence, recognized courses and study levels, qualifying marks, income and other funding rules. For a fresh application, check the course commencement rule.",
+			},
+			{
+				title: "Prepare residence and course evidence",
+				ref: "NEC rules §4.3",
+				detail:
+					"Check the required permanent residence certificate or Sikkim Certificate of Identification, income and academic records, and any research documentation for your level.",
+			},
+			{
+				title: "Confirm the correct window on NSP",
+				ref: "NEC rules §§4 and 6 · NSP scheme listing",
+				detail:
+					"Check the NSP listing for your own route before applying or renewing. At review the public 2026–27 dates applied to renewals. Follow the live portal instructions for submission and verification.",
+			},
+		],
+	},
+	{
+		id: "verified-mahadbt-dte-ebc-v1",
+		name: "Maharashtra Rajarshi Shahu Maharaj Fee Scholarship · DTE",
+		jurisdiction: "Maharashtra",
+		authority: "Maharashtra Directorate of Technical Education",
+		overview:
+			"Fee support for eligible Maharashtra-domiciled students admitted through CAP to covered technical and professional courses. For 2026–27 the state directs applicants to MahaDBT 2.0.",
+		sourceUrl:
+			"https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C",
+		sourceLabel: "MahaDBT technical-education scheme and portal notice",
+		sourceReviewedOn: "20 December 2026",
+		sha256: "17ee45bf432ec160e0d2e8b791851ffe8000a3f60c5be94f55ac2739ddac9af5",
+		portalUrl: "https://mahadbt2.maharashtra.gov.in/",
+		steps: [
+			{
+				title: "Check CAP admission and Maharashtra domicile",
+				ref: "MahaDBT · Eligibility",
+				detail:
+					"Check Maharashtra domicile and admission through the Centralized Admission Process. Compare the exact course, institution, income and other-scholarship rules with the DTE scheme.",
+			},
+			{
+				title: "Prepare the DTE scheme documents",
+				ref: "MahaDBT · Documents Required",
+				detail:
+					"Use the checklist for fresh or renewal applications. Fresh applicants should prepare the listed CAP record, domicile and income certificates, marksheets and undertaking.",
+			},
+			{
+				title: "Check the 2026–27 MahaDBT portal",
+				ref: "MahaDBT · Portal notice",
+				detail:
+					"Use MahaDBT 2.0 for the 2026–27 cycle. Confirm the DTE scheme is accepting your route and follow its current application instructions.",
+			},
+		],
+	},
+	{
+		id: "verified-tata-pankh-v1",
+		name: "Tata Capital Pankh Scholarship · Higher education",
+		jurisdiction: "Private · India",
+		authority: "Tata Capital Limited",
+		overview:
+			"Merit and income-based support for students in general undergraduate degrees, polytechnic, diploma or ITI study at recognized institutions. Check the applicable route before applying.",
+		sourceUrl: pankhApplications,
+		sourceLabel: "Tata Capital Pankh application partner and eligibility",
+		sourceReviewedOn: "20 December 2026",
+		sha256: "f93d902bfb4441a3e137b87a8f96ccafc7778091822944abb43a98c11fb4be8b",
+		portalUrl: pankhApplications,
+		steps: [
+			{
+				title: "Check the Pankh higher-education criteria",
+				ref: "Partner listing · Higher education eligibility",
+				detail:
+					"Check the applicable course and institution, nationality, previous marks and parental income. Read the exclusions listed for the higher-education route.",
+			},
+			{
+				title: "Prepare the documents on the partner checklist",
+				ref: "Partner listing · Documents",
+				detail:
+					"Follow the checklist for identity, prior marks, current admission and income evidence. Enter and upload private information only on the provider’s application portal.",
+			},
+			{
+				title: "Confirm the deadline and submit with the partner",
+				ref: "Partner listing · Deadline and How can you apply",
+				detail:
+					"Find the general graduation, polytechnic, diploma and ITI listing. Check whether it is accepting submissions, then review and submit through the partner portal.",
 			},
 		],
 	},

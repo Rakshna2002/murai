@@ -22,6 +22,7 @@ const levelOptions: { value: StudyLevel; label: string }[] = [
 	{ value: "diploma", label: "Diploma" },
 	{ value: "undergraduate", label: "Undergraduate" },
 	{ value: "postgraduate", label: "Postgraduate" },
+	{ value: "doctoral", label: "Doctoral" },
 ];
 const levelLabels = {
 	any: "",

@@ -231,7 +231,7 @@ try {
 		.getByLabel("Career or program")
 		.fill("I want to study B.Sc. Nursing");
 	await guideButton("Search scholarships");
-	await guides.getByText("5 matches for Nursing · undergraduate.").waitFor();
+	await guides.getByText("6 matches for Nursing · undergraduate.").waitFor();
 	await guides.getByLabel("Open applications only").check();
 	await guides.getByText("2 matches for Nursing · undergraduate.").waitFor();
 	await guides
@@ -306,6 +306,31 @@ try {
 	await guideButton("Start ICAR National Talent Scholarship · Undergraduate");
 	await guides
 		.getByRole("heading", { name: "Check the ICAR admission route" })
+		.waitFor();
+	await guideButton("Find scholarships");
+	await guides
+		.getByLabel("Career or program")
+		.fill("Diploma in computer science");
+	await guideButton("Search scholarships");
+	const maha = guides
+		.getByRole("article")
+		.filter({ hasText: "Maharashtra Rajarshi" });
+	await maha.getByText(/Maharashtra domicile, CAP admission/).waitFor();
+	const nec = guides
+		.getByRole("article")
+		.filter({ hasText: "North Eastern Council Merit Scholarship" });
+	await nec.getByText(/shows renewal dates/).waitFor();
+	const pankh = guides
+		.getByRole("article")
+		.filter({ hasText: "Tata Capital Pankh Scholarship" });
+	await pankh.getByText(/published deadline is 31 December 2026/).waitFor();
+	await guideButton(
+		"Start Maharashtra Rajarshi Shahu Maharaj Fee Scholarship · DTE",
+	);
+	await guides
+		.getByRole("heading", {
+			name: "Check CAP admission and Maharashtra domicile",
+		})
 		.waitFor();
 	console.log(
 		"Scholarship discovery, funding filter, source link and saved journey passed",

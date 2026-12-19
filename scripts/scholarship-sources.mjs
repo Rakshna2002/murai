@@ -1,4 +1,16 @@
 export const sources = {
+	nec: {
+		kind: "pdf",
+		url: "https://scholarships.gov.in/public/schemeGuidelines/NEC_1234_G.pdf",
+	},
+	mahadbt: {
+		kind: "html",
+		url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C",
+	},
+	pankh: {
+		kind: "html",
+		url: "https://www.tatacapital.com/sustainability/education.html",
+	},
 	icar: {
 		kind: "pdf",
 		url: "https://scholarships.gov.in/public/FAQ/FAQsforICAR_NTS-UG_3103.pdf",

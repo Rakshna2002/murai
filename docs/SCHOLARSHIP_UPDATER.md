@@ -1,6 +1,6 @@
 # Scholarship source updater
 
-GitHub Actions checks approved provider pages daily at 02:23 UTC (07:53 India time). The workflow also supports manual runs from the default branch. It checks 15 sources. [Fixed source registry](../scripts/scholarship-sources.mjs)
+GitHub Actions checks approved provider pages daily at 02:23 UTC (07:53 India time). The workflow also supports manual runs from the default branch. It checks 18 sources. [Fixed source registry](../scripts/scholarship-sources.mjs)
 
 ## What the updater proposes
 
@@ -8,6 +8,7 @@ GitHub Actions checks approved provider pages daily at 02:23 UTC (07:53 India ti
 - The Sitaram Jindal Foundation FAQ can renew rolling-intake evidence when it still explicitly supports it.
 - Other pages and PDFs are monitored for content and application-link changes. Their rules, eligibility, and dates require a human review. Reviewers can use the provider links in the run summary or PR to check the differences.
 - Recheck the Azim Premji Foundation's fresh-application dates manually. Its rendered public page was reviewable, while the direct automated request returned HTTP 403.
+- Review NEC fresh intake separately from renewal, and confirm the MahaDBT 2.0 and Tata Capital Pankh application windows with their providers. The updater monitors the scheme rules and Tata Capital's program overview. The Pankh application partner publishes its deadlines separately and requires a manual check.
 - Failed requests, inaccessible pages, duplicate rows and conflicting dates leave the reviewed data in place. Existing availability freshness rules still apply.
 
 The job proposes edits to [status evidence](../data/scholarship-status.json) and [source observations](../data/scholarship-source-observations.json) on an automation branch. It opens one review PR and does not overwrite an open review branch. Merging approved status changes updates the next build. To update a journey’s instructions or add a newly discovered scholarship, review its official source and create a versioned template separately.
