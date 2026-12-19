@@ -15,3 +15,5 @@ The local preview has automated engine and guest browser coverage. The scholarsh
 The source and commit history are now on GitHub. The web preview supports pasted text, PDFs with selectable text or English scans, and two official URLs. Learners can combine reviewed steps from multiple excerpts in one journey. The English catalog adds PM-USP CSSS, AICTE Swanath and state portal guides for Nagaland, Odisha and Kerala. Broader coverage, model evaluation on varied documents, multilingual OCR and account sync remain open.
 
 Scholarship discovery is part of the English core. The search catalog has nine government and seven private opportunities, including Northeast and Maharashtra routes, with linked journeys and reviewed availability. The GitHub Actions updater proposes availability changes with before-and-after evidence and identifies listings that need manual review. Evaluate match quality and journey usefulness with learners before launch.
+
+Discovery validation now includes sample learner goals, keyboard search and recovery from filters that hide every match. Moderated sessions with students are pending. [Learner session guide](DISCOVERY_LEARNER_TEST.md)

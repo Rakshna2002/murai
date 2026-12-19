@@ -332,8 +332,40 @@ try {
 			name: "Check CAP admission and Maharashtra domicile",
 		})
 		.waitFor();
+	await guideButton("Find scholarships");
+	const validationGoal = guides.getByLabel("Career or program");
+	await validationGoal.fill("I want to do B.A. LL.B. after Class 12");
+	await validationGoal.press("Enter");
+	await guides
+		.getByRole("heading", { name: "WSP–Foundation For Excellence Scholarship" })
+		.waitFor();
+	await validationGoal.fill("I want to study physics");
+	await validationGoal.press("Enter");
+	await guides.getByLabel("Study level").selectOption("doctoral");
+	await guides
+		.getByRole("status")
+		.filter({ hasText: "1 match for Science · doctoral." })
+		.waitFor();
+	const validationFunding = guides.getByLabel("Funding type");
+	await validationFunding.selectOption("Private");
+	await guides
+		.getByText("No matches with these funding or availability filters.")
+		.waitFor();
+	const clearFilters = guides.getByRole("button", {
+		name: "Clear funding and availability filters",
+	});
+	await clearFilters.press("Enter");
+	assert.equal(
+		await validationFunding.evaluate(
+			(element) => document.activeElement === element,
+		),
+		true,
+	);
+	await guides
+		.getByRole("heading", { name: "North Eastern Council Merit Scholarship" })
+		.waitFor();
 	console.log(
-		"Scholarship discovery, funding filter, source link and saved journey passed",
+		"Scholarship discovery, goal spelling, filter recovery, source link and saved journey passed",
 	);
 	await guides.close();
 	console.log(
