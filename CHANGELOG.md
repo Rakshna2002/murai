@@ -1,5 +1,7 @@
 # Local preview
 
+Scholarship updater review reports now show before-and-after dates, named NSP listing changes and reasons for manual review.
+
 Added scheduled scholarship source checks that propose reviewed status updates through a GitHub pull request.
 
 Expanded English discovery to ten scholarships across government and private providers. Added dated availability labels, status sources and an open-only filter.

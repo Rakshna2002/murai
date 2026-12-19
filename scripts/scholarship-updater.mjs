@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "parse5";
 import { fetchOfficialSnapshot, htmlText } from "../server/official-intake.ts";
-import { nspTitles, sources } from "./scholarship-sources.mjs";
+import { nspTitles, reviewNames, sources } from "./scholarship-sources.mjs";
 
 const statusFile = new URL("../data/scholarship-status.json", import.meta.url);
 const observationsFile = new URL(
@@ -141,6 +141,33 @@ function sameWindow(left, right) {
 	);
 }
 
+function compareNspListings(prior, next) {
+	const added = Object.keys(next).filter(
+		(title) => !Object.hasOwn(prior, title),
+	);
+	const removed = Object.keys(prior).filter(
+		(title) => !Object.hasOwn(next, title),
+	);
+	const changed = Object.keys(next).filter(
+		(title) =>
+			Object.hasOwn(prior, title) && !sameWindow(prior[title], next[title]),
+	);
+	return { added, removed, changed };
+}
+
+function windowIssue(rows, today) {
+	const [first] = rows;
+	if (rows.some((row) => !row?.starts || !row.ends))
+		return "Missing or ambiguous student application date";
+	if (!rows.every((row) => sameWindow(row, first)))
+		return "Degree and diploma windows disagree";
+	if (
+		(first.state === "closed" && today <= first.ends) ||
+		(first.state === "open" && today > first.ends)
+	)
+		return "Published status disagrees with its deadline";
+}
+
 const reviewInterval = 7 * 86400000;
 function propose(status, id, update, today) {
 	const previous = status[id];
@@ -169,27 +196,24 @@ export async function monitor({ observations, status, today, retrieve }) {
 		try {
 			const observed = snapshot(id, source, await retrieve(id, source));
 			if (JSON.stringify(observed) !== JSON.stringify(observations[id])) {
-				const old = observations[id]?.schemes ?? {};
-				const added = Object.keys(observed.schemes ?? {}).filter(
-					(title) => !Object.hasOwn(old, title),
-				).length;
-				changes.push({ id, added, url: source.url });
+				const listings = observed.schemes
+					? compareNspListings(
+							observations[id]?.schemes ?? {},
+							observed.schemes,
+						)
+					: undefined;
+				changes.push({ id, listings, url: source.url });
 				nextObservations[id] = observed;
 			}
 			if (id === "nsp") {
 				for (const [template, titles] of Object.entries(nspTitles)) {
 					const rows = titles.map((title) => observed.schemes[title]);
-					const [first] = rows;
-					if (
-						!first?.starts ||
-						!first.ends ||
-						!rows.every((row) => sameWindow(row, first)) ||
-						(first.state === "closed" && today <= first.ends) ||
-						(first.state === "open" && today > first.ends)
-					) {
-						reviewNeeded.push(template);
+					const issue = windowIssue(rows, today);
+					if (issue) {
+						reviewNeeded.push({ id: template, issue, url: source.url });
 						continue;
 					}
+					const [first] = rows;
 					propose(
 						nextStatus,
 						template,
@@ -210,7 +234,13 @@ export async function monitor({ observations, status, today, retrieve }) {
 						{ kind: "rolling", url: source.url },
 						today,
 					);
-				} else reviewNeeded.push("verified-jindal-v1");
+				} else {
+					reviewNeeded.push({
+						id: "verified-jindal-v1",
+						issue: "Rolling intake language could not be confirmed",
+						url: source.url,
+					});
+				}
 			}
 		} catch {
 			failures.push({ id, url: source.url });
@@ -226,6 +256,96 @@ export async function monitor({ observations, status, today, retrieve }) {
 }
 
 const json = (value) => JSON.stringify(value, null, "\t") + "\n";
+function statusChanges(prior, proposed) {
+	return Object.keys(proposed).filter(
+		(id) => json(proposed[id]) !== json(prior[id]),
+	);
+}
+
+const maxReportedListings = 12;
+function showListingNames(label, names) {
+	if (!names.length) return [];
+	const list = names.slice(0, maxReportedListings).map((name) =>
+		// Provider text is untrusted. Use only the normalized title characters.
+		name
+			.replace(/[^a-z0-9 ]/gi, " ")
+			.trim()
+			.slice(0, 140),
+	);
+	return [
+		`  - ${label} (${names.length})`,
+		...list.map((name) => `    - ${name || "Unnamed listing"}`),
+		...(names.length > list.length
+			? ["    - See the observations diff for the full list."]
+			: []),
+	];
+}
+
+function describeStatus(record) {
+	if (!record) return "No reviewed record";
+	const window =
+		record.kind === "rolling"
+			? "Rolling intake"
+			: record.kind === "window"
+				? `${record.starts} through ${record.ends}`
+				: `Deadline ${record.ends}`;
+	return `${window} · checked ${record.reviewedOn}`;
+}
+
+export function formatReviewReport(today, priorStatus, result) {
+	const modified = statusChanges(priorStatus, result.status);
+	const lines = [
+		`## Scholarship source check · ${today}`,
+		"",
+		`- Sources checked successfully: ${Object.keys(sources).length - result.failures.length}/${Object.keys(sources).length}`,
+		`- Changed sources: ${result.changes.length}`,
+		`- Proposed availability changes: ${modified.length}`,
+		"",
+		"### Availability to review",
+		"",
+		...(modified.length
+			? modified.map((id) => {
+					const proposed = result.status[id];
+					return `- **${reviewNames[id] ?? id}** · ${describeStatus(priorStatus[id])} → ${describeStatus(proposed)} · [Official source](${proposed.url})`;
+				})
+			: ["None."]),
+		"",
+		"### Source and listing changes",
+		"",
+		...(result.changes.length
+			? result.changes.flatMap(({ id, listings, url }) => [
+					`- [${id}](${url})`,
+					...(listings
+						? [
+								...showListingNames("Newly observed", listings.added),
+								...showListingNames("No longer observed", listings.removed),
+								...showListingNames(
+									"Application dates or status changed",
+									listings.changed,
+								),
+							]
+						: []),
+				])
+			: ["None."]),
+		"",
+		"### Manual checks",
+		"",
+		...(result.reviewNeeded.length || result.failures.length
+			? [
+					...result.reviewNeeded.map(
+						({ id, issue, url }) =>
+							`- **${reviewNames[id] ?? id}** · ${issue} · [Official source](${url})`,
+					),
+					...result.failures.map(
+						({ id, url }) =>
+							`- [${id}](${url}) · Source unavailable. Prior evidence retained.`,
+					),
+				]
+			: ["None."]),
+	];
+	return lines.join("\n") + "\n";
+}
+
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 export async function run(args) {
 	const fixtureIndex = args.indexOf("--fixtures");
@@ -243,23 +363,7 @@ export async function run(args) {
 		: async (_id, source) =>
 				(await fetchOfficialSnapshot(source, AbortSignal.timeout(12000))).body;
 	const result = await monitor({ observations, status, today, retrieve });
-	const statusChanges = Object.keys(result.status).filter(
-		(id) => json(result.status[id]) !== json(status[id]),
-	);
-	const lines = [
-		`## Scholarship source check · ${today}`,
-		"",
-		`- Sources checked successfully: ${Object.keys(sources).length - result.failures.length}/${Object.keys(sources).length}`,
-		`- Changed sources: ${result.changes.length}`,
-		...result.changes.map(
-			({ id, added, url }) =>
-				`  - [${id}](${url})${added ? ` · ${added} newly observed listings` : ""}`,
-		),
-		`- Proposed availability changes: ${statusChanges.join(", ") || "none"}`,
-		`- Listings requiring manual date review: ${result.reviewNeeded.join(", ") || "none"}`,
-		`- Unavailable sources: ${result.failures.length ? result.failures.map(({ id, url }) => `[${id}](${url})`).join(", ") : "none"}`,
-	];
-	const summary = lines.join("\n") + "\n";
+	const summary = formatReviewReport(today, status, result);
 	process.stdout.write(summary);
 	if (process.env.GITHUB_STEP_SUMMARY)
 		await appendFile(process.env.GITHUB_STEP_SUMMARY, summary, "utf8");
@@ -268,7 +372,8 @@ export async function run(args) {
 	if (args.includes("--write")) {
 		if (json(result.observations) !== json(observations))
 			await writeFile(observationsFile, json(result.observations));
-		if (statusChanges.length) await writeFile(statusFile, json(result.status));
+		if (statusChanges(status, result.status).length)
+			await writeFile(statusFile, json(result.status));
 	}
 }
 if (

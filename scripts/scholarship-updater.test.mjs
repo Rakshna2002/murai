@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { monitor, readNspListings } from "./scholarship-updater.mjs";
+import {
+	formatReviewReport,
+	monitor,
+	readNspListings,
+} from "./scholarship-updater.mjs";
 
 const row = (title, ends, starts = "01-06-2026") =>
 	`<div><h6>${title}</h6><span>Scheme Open from : ${starts}</span><span>Student Application Open till : ${ends}</span><span>Institute Verification Open till: 15-02-2027</span></div>`;
@@ -46,7 +50,7 @@ test("proposes an exact title change, records new entries and gives stable resul
 		ends: "2027-01-15",
 		reviewedOn: checked,
 	});
-	expect(result.changes[0].added).toBe(2);
+	expect(result.changes[0].listings.added).toHaveLength(2);
 	expect(Object.keys(result.status)).toEqual(["verified-csss-v1"]);
 	const retry = await monitor({
 		...input,
@@ -78,7 +82,12 @@ test("keeps old dates on failures, duplicate rows and conflicting degree and dip
 		retrieve: only(html),
 	});
 	expect(result.status).toEqual(status);
-	expect(result.reviewNeeded).toContain("verified-saksham-v1");
+	expect(result.reviewNeeded).toContainEqual(
+		expect.objectContaining({
+			id: "verified-saksham-v1",
+			issue: "Degree and diploma windows disagree",
+		}),
+	);
 	expect(result.failures.map((item) => item.id)).toContain("jindal");
 	expect(result.observations.jindal).toEqual({ sha256: "previous" });
 });
@@ -109,6 +118,42 @@ test("refreshes an explicitly rolling intake after one week but never on an unco
 				"<body>Contact the foundation to confirm its current deadline and eligibility rules. Read the requirements carefully before opening the application.</body>",
 			),
 	});
-	expect(uncertain.reviewNeeded).toContain(jindal);
+	expect(uncertain.reviewNeeded).toContainEqual(
+		expect.objectContaining({ id: jindal }),
+	);
 	expect(uncertain.status).toEqual(status);
+});
+
+test("review report shows prior and proposed windows, source evidence and safe listing changes", async () => {
+	const previousHtml =
+		row(csss, "31-12-2026") + row("Old listing", "31-12-2026");
+	const nextHtml =
+		row(csss, "15-01-2027") + row("New listing @not-a-user", "31-01-2027");
+	const status = { "verified-csss-v1": old };
+	const previous = await monitor({
+		observations: {},
+		status,
+		today: checked,
+		retrieve: only(previousHtml),
+	});
+	const next = await monitor({
+		observations: previous.observations,
+		status,
+		today: checked,
+		retrieve: only(nextHtml),
+	});
+	const report = formatReviewReport(checked, status, next);
+	expect(report).toContain(
+		"2026-06-01 through 2026-12-31 · checked 2026-12-19 → 2026-06-01 through 2027-01-15",
+	);
+	expect(report).toContain(
+		"[Official source](https://scholarships.gov.in/All-Scholarships)",
+	);
+	expect(report).toContain("Newly observed (1)");
+	expect(report).toContain("new listing not a user");
+	expect(report).not.toContain("@not-a-user");
+	expect(report).toContain("No longer observed (1)");
+	expect(report).toContain("old listing");
+	expect(report).toContain("Application dates or status changed (1)");
+	expect(report).toContain("Source unavailable. Prior evidence retained.");
 });

@@ -11,6 +11,8 @@ GitHub Actions checks approved provider pages daily at 02:23 UTC (07:53 India ti
 
 The job proposes edits to [status evidence](../data/scholarship-status.json) and [source observations](../data/scholarship-source-observations.json) on an automation branch. It opens one review PR and does not overwrite an open review branch. Merging approved status changes updates the next build. To update a journey’s instructions or add a newly discovered scholarship, review its official source and create a versioned template separately.
 
+The run summary and review PR show old and proposed application dates side by side, with a link to the official source. The report names new or missing NSP listings and listings whose observed dates changed. A missing listing means the checker did not see it in that response. Manual checks explain whether an application date was ambiguous, routes disagreed, or the provider was unavailable.
+
 ## Run and review
 
 - Run a read-only check locally with `node scripts/scholarship-updater.mjs`.
