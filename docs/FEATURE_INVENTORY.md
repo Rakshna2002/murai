@@ -18,7 +18,7 @@ Resume, lost work | Restore selection, progress, blockers, notes, questions, rec
 Stuck Card, hard to ask for help | Edit goal, step, issue, attempts, uncertainty, sources, request and optional context, preview and copy for mentor without login | Allowlisted fields and explicit copy | Exclude identifiers, private notes and raw documents, warn on sensitive edits | Leakage fixtures and clipboard review
 Fallback, model outage | Finish guest journey with model disabled and visible status | Typed provider contract and deterministic implementation | No simulated answers | No-model browser trace
 Responsive UX, inaccessible routes | Phone navigation, tablet and desktop layouts cover empty, loading, error and success states | Tokens, semantic forms, focus and live feedback | Contrast, reduced motion and touch targets | axe and manual viewport review
-Localization, expansion cost | English UI supports Unicode and locale formatting independently of source language | External catalogs and Tamil font fallback | Preserve original dates and text | Pseudo-locale and rendering samples
+English foundations, future expansion | English UI supports Unicode and locale formatting independently of source language | Separate UI copy and source content | Preserve original dates and text | Unicode rendering samples
 Delivery, difficult judging | Clean checkout builds and guest demo runs | Lockfile, CI, smoke check and walkthrough | Scan assets, headers and dependencies | Install log, screenshots and release reference
 
 ## P1 · R2 expanded core
@@ -35,6 +35,6 @@ Breadth, narrow examples | Navigate reviewed admissions or internship process wi
 Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence
 ---|---|---|---|---
 Mentor links, changing consent | Share redacted snapshot, expire or revoke | Server permissions and accounts | Recipient checks, no indexed content or logged tokens | Denied, expired and revoked access suite
-Tamil, language barriers | Reviewed UI and separately evaluated interpretation | Translations and bilingual fixtures | Flag untranslated sources | Speaker review and semantic benchmark
+Indian language support, language barriers | After the core product is complete, add reviewed UI translations and separately evaluated source interpretation and OCR | Prioritize languages by learner needs and reviewer availability | Flag untranslated sources | Fluent speaker review and per-language benchmarks
 More domains, limited coverage | Add schemes, certifications, aid and institutional processes individually | Editorial refresh workflow | Withdraw obsolete advice | Per-domain audit
 Other providers, portability | Swap adapter without rule changes | Provider contract and privacy review | Consent before external transfer | Parity and data-flow audit

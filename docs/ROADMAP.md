@@ -5,9 +5,11 @@
 - Pending R1c — add paste review and card preview, test hostile input, deletion and accidental disclosure.
 - Pending R1d — lint, types, unit, integration, browser, manual accessibility and source review. Package runnable build, publish static HTTPS demo after access and public metadata review. Record screenshots, demo script, backup walkthrough, smoke results and limitations.
 - Pending R2 — PDF needs isolation, URLs need restricted server egress, Ollama needs hardware and grounding benchmarks, accounts and migration need a managed service and authorization tests. Additional real templates require source review. Deliver separately against inventory gates to contain risk.
-- Pending R3 — link sharing depends on revocation and abuse controls. Tamil and domain expansion need qualified reviewers. Other providers need privacy and cost review. See inventory for completion tests.
+- Pending R3 — link sharing depends on revocation and abuse controls. Add Indian languages after the core product is complete, with qualified reviewers for each language. Other providers need privacy and cost review. See inventory for completion tests.
 
 ## Current checkpoint
+The target audience is learners across India. Build the core in English and expand verified central and state coverage as sources are reviewed.
+
 The local preview has automated engine and guest browser coverage. The scholarship audit, remaining release gates and public hosting are open. Live smoke tests cover local classification and intake with Ollama.
 
 The source and commit history are now on GitHub. The web preview supports pasted text, PDFs with selectable text or English scans, and two official URLs. Learners can combine reviewed steps from multiple excerpts in one journey. Model evaluation on varied documents, multilingual OCR, broader source coverage and account sync remain open.

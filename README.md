@@ -1,5 +1,5 @@
 # Murai
-A guest-first process navigator for learners who need to understand a dependency, recover from a blocker or ask a mentor for help.
+A guest-first process navigator for learners across India who need to understand a requirement, recover from a blocker or ask a mentor for help. The first release is English-only. Verified guidance covers the processes and jurisdictions listed in the app.
 
 ![Practice workspace](docs/workspace.png)
 
