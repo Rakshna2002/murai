@@ -220,6 +220,48 @@ try {
 	await browseGuides();
 	await guideButton("Resume Kerala · e-grantz post-matric application");
 	await guides.getByText(/All steps complete/).waitFor();
+	await guideButton("Find scholarships");
+	await guides
+		.getByLabel("Career or program")
+		.fill("I want to learn underwater welding");
+	await guideButton("Search scholarships");
+	await guides.getByText("0 matches.").waitFor();
+	await guides
+		.getByLabel("Career or program")
+		.fill("I want to study B.Sc. Nursing");
+	await guideButton("Search scholarships");
+	await guides.getByText("3 matches for Nursing · undergraduate.").waitFor();
+	await guides
+		.getByRole("heading", { name: "PM-USP CSSS · Fresh application" })
+		.waitFor();
+	await guides
+		.getByRole("heading", {
+			name: "Reliance Foundation Undergraduate Scholarship",
+		})
+		.waitFor();
+	await guides.getByLabel("Funding type").selectOption("Private");
+	await guides.getByText("2 matches for Nursing · undergraduate.").waitFor();
+	await guides.getByText(/deadline was 15 December 2026/).waitFor();
+	await guides.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+	assert.deepEqual(
+		await guides.evaluate(async () =>
+			(await window.axe.run()).violations.map((v) => v.id),
+		),
+		[],
+	);
+	await guideButton("Start HDFC Bank Parivartan ECSS");
+	assert.equal(
+		await guides.locator(".detail a.source").first().getAttribute("href"),
+		"https://www.parivartanecss.com/",
+	);
+	await guideButton("Mark complete");
+	await guides.reload();
+	await guides
+		.getByRole("heading", { name: "Prepare your evidence privately" })
+		.waitFor();
+	console.log(
+		"Scholarship discovery, funding filter, source link and saved journey passed",
+	);
 	await guides.close();
 	console.log(
 		"Five verified journeys, mobile catalog, official references and saved resume passed",

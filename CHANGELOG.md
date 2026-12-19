@@ -1,5 +1,7 @@
 # Local preview
 
+Added English scholarship discovery from a career or study goal, with government and private results, provider references, and a direct path to start a journey.
+
 Added five source-checked English journeys for central scholarship schemes and state portals in Nagaland, Odisha and Kerala.
 
 Added local English OCR for scanned PDF pages in the web app. Recognized text flows into manual review or the existing Ollama draft workflow, with OCR-labeled page references.

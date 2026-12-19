@@ -7,6 +7,8 @@ A guest-first process navigator for learners across India who need to understand
 Use Node 24 and npm. Run npm ci, npm run release, then open Murai.html in Edge. For development use npm run dev. Deploy dist to static HTTPS hosting at the site root. No account, model, external fonts or keys required. File URL storage and clipboard behavior depend on the browser. Prefer localhost for reliable origin storage.
 
 ## Try it
+Choose **Find scholarships** and type an English goal such as “I want to study BSc Nursing.” Search compares the course and study level with Murai’s reviewed government and private listings. Check the provider’s current criteria and intake dates, then start or resume the matching application journey.
+
 To start a source-checked guide, choose **New journey → Browse verified journeys**. The English catalog covers PM-USP CSSS, AICTE Swanath, Nagaland’s Common Scholarship Portal, Odisha’s State Scholarship Portal, and Kerala e-grantz. Each guide links to the official source and shows when it was checked. Use the portal for current dates and eligibility.
 
 1. The archived PM-USP practice journey begins with two example steps complete. Open Guest and choose device saving if you want progress after reload.

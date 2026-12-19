@@ -13,3 +13,5 @@ The target audience is learners across India. Build the core in English and expa
 The local preview has automated engine and guest browser coverage. The scholarship audit, remaining release gates and public hosting are open. Live smoke tests cover local classification and intake with Ollama.
 
 The source and commit history are now on GitHub. The web preview supports pasted text, PDFs with selectable text or English scans, and two official URLs. Learners can combine reviewed steps from multiple excerpts in one journey. The English catalog adds PM-USP CSSS, AICTE Swanath and state portal guides for Nagaland, Odisha and Kerala. Broader coverage, model evaluation on varied documents, multilingual OCR and account sync remain open.
+
+Scholarship discovery is part of the English core. The initial search catalog has two government and two private opportunities with linked journeys. Expand course and scheme coverage, evaluate match quality with learners and review application cycles before launch.

@@ -33,3 +33,9 @@ Node 24, Windows, headless Edge. Synthetic inputs only.
 - Edge opened and completed both central scheme guides and the three state guides, checked their evidence link destinations and resumed the completed Kerala guide after reload. The mobile catalog showed no axe violations during the check.
 - Fifteen unit tests passed, including versioned guide validation, dependency progress and scoped recovery. The release build and existing PDF, OCR and standalone checks passed.
 - These tests use local progress only. The source review and limits are documented in [the source register](VERIFIED_JOURNEYS.md).
+
+## Scholarship discovery
+
+- All 18 unit tests passed. Added coverage for nursing aliases, technical diploma matching, explicit level changes, unsupported goals and valid journey IDs.
+- Edge tested nursing results from both funding types, the private filter, the dated ECSS notice, and starting and resuming the HDFC journey. Axe found no violations in that results view. The release build and existing guest, PDF, OCR and standalone checks passed.
+- Search covers four reviewed opportunities. Ranking and relevance on a wider catalog and real learner queries remain to be evaluated.

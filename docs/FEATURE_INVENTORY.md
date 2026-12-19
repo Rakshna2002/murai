@@ -5,6 +5,7 @@ Preview status: P0 rows have partial implementations except localization which h
 Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence
 ---|---|---|---|---
 Onboarding, unfamiliar process | Guest starts with instructions or template and sees limits | Landing and intake routes on UI shell | No trackers or registration | First visit recording
+Scholarship discovery, unknown options | English course or career search returns relevant government and private listings with a path to a saved journey | Reviewed catalog, course aliases, study-level and funding filters | Show match reasons, eligibility checks, source and intake caveats | Browser trace from nursing search to private journey resume
 Scholarship, scattered guidance | Inspect dated official process and passages | Reviewed manifest with section IDs | Flag stale cycles | Source audit
 Paste, unstructured instructions | Numbered text yields editable draft with line references and gap warnings | Bounded parser and confirmation | Plain text, always unverified | Valid, incomplete and hostile fixture diffs
 Overview, hidden requirements | Inspect purpose, audience, prerequisites, documents, eligibility, explicit deadlines, sequence, branches and unknowns | Typed fields and source spans | Never infer dates | Golden field comparison

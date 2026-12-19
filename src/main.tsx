@@ -46,6 +46,7 @@ import {
 } from "./engine";
 import { clear, load, save } from "./storage";
 import { verifiedTemplate } from "./verified-journeys";
+import { ScholarshipDiscovery } from "./ScholarshipDiscovery";
 
 const next = (j: Journey) => j.rows.findIndex((_, n) => !j.done.includes(n));
 function App() {
@@ -210,14 +211,22 @@ function App() {
 				)}
 				<div className="heading">
 					<h1>My workspace</h1>
-					<button
-						type="button"
-						className="primary"
-						onClick={() => show("New journey")}
-					>
-						<Plus />
-						New journey
-					</button>
+					<div className="workspace-options">
+						<button
+							type="button"
+							className="primary"
+							onClick={() => show("Find scholarships")}
+						>
+							Find scholarships <ArrowRight size={16} />
+						</button>
+						<button
+							type="button"
+							className="outline"
+							onClick={() => show("New journey")}
+						>
+							<Plus /> New journey
+						</button>
+					</div>
 				</div>
 				{!j ? (
 					<section className="panel">
@@ -524,6 +533,17 @@ function App() {
 			</main>
 			{modal && (
 				<Modal title={modal} close={close}>
+					{modal === "Find scholarships" && (
+						<ScholarshipDiscovery
+							journeys={list}
+							choose={(item) =>
+								activate(
+									list.find((journey) => journey.id === item.id) ??
+										startVerified(item),
+								)
+							}
+						/>
+					)}
 					{modal === "New journey" &&
 						(list.length >= 50 ? (
 							<>

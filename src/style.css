@@ -493,6 +493,17 @@ dialog h3 {
 .guide-scope {
 	margin: 12px 0 0;
 }
+.workspace-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.heading:has(.workspace-options) {
+	flex-wrap: wrap;
+}
+form:has(#discovery-level) button {
+	margin-top: 12px;
+}
 .entry {
 	margin-bottom: 12px;
 	border-bottom: 1px solid var(--line);

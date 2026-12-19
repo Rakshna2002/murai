@@ -255,6 +255,77 @@ export const verifiedTemplates: readonly VerifiedTemplate[] = [
 	},
 ];
 
+export const privateScholarshipTemplates: readonly VerifiedTemplate[] = [
+	{
+		id: "verified-hdfc-ecss-v1",
+		name: "HDFC Bank Parivartan ECSS",
+		jurisdiction: "Private · India",
+		authority: "HDFC Bank Parivartan",
+		overview:
+			"Prepare for the applicable college or diploma route. The listed 2026–27 deadline has passed. Check the provider for the next intake.",
+		sourceUrl: "https://www.parivartanecss.com/",
+		sourceLabel: "Parivartan ECSS program instructions",
+		sha256: "8d01a614a006f7d55c54cd8563e06916bd3c026e5e391df687c50528657f54e8",
+		portalUrl: "https://www.parivartanecss.com/",
+		steps: [
+			{
+				title: "Check the current ECSS intake",
+				ref: "Program page · Deadline and eligibility",
+				detail:
+					"Open the provider page and choose the route that matches your level. Review the eligibility and next published application window before submitting anything.",
+			},
+			{
+				title: "Prepare your evidence privately",
+				ref: "Program page · Documents",
+				detail:
+					"Use the checklist for your selected route. Confirm the correct academic year for admission and marks documents with the provider.",
+			},
+			{
+				title: "Use the provider application when open",
+				ref: "Program page · Application Process",
+				detail:
+					"Follow the provider’s application link for your level. Complete the form and review the attachments and preview on the application site.",
+			},
+		],
+	},
+	{
+		id: "verified-reliance-ug-v1",
+		name: "Reliance Foundation Undergraduate Scholarship",
+		jurisdiction: "Private · India",
+		authority: "Reliance Foundation",
+		overview:
+			"For first-year undergraduate students across subject streams. Check the current intake and full eligibility with the foundation.",
+		sourceUrl:
+			"https://www.reliancefoundation.org/media/media-release/Reliance_Foundation_Scholarships_2026-27",
+		sourceLabel: "Reliance Foundation 2026–27 scholarship announcement",
+		sha256: "d9bee3562687d9e5aa6ff53be451ed91bb0c7831685c72251fc689941fad0112",
+		portalUrl: "https://scholarships.reliancefoundation.org/",
+		steps: [
+			{
+				title: "Review the undergraduate intake",
+				ref: "2026–27 announcement · Undergraduate route",
+				detail:
+					"Check the first-year and full-time degree requirements, financial criteria and current availability on the foundation’s scholarship portal.",
+			},
+			{
+				title: "Complete the online application when open",
+				ref: "2026–27 announcement · Online application",
+				detail:
+					"Use the official undergraduate application and follow its form and evidence instructions.",
+			},
+			{
+				title: "Check the aptitude assessment instructions",
+				ref: "2026–27 announcement · Selection process",
+				detail:
+					"The undergraduate selection process includes an aptitude assessment. Use the provider’s application instructions for the timing and next actions.",
+			},
+		],
+	},
+];
+
 export function verifiedTemplate(id: string) {
-	return verifiedTemplates.find((template) => template.id === id);
+	return (
+		verifiedTemplates.find((template) => template.id === id) ??
+		privateScholarshipTemplates.find((template) => template.id === id)
+	);
 }
