@@ -7,11 +7,42 @@ import {
 	parse,
 	ready,
 	sample,
+	startVerified,
 	suggest,
 	transition,
 	type Journey,
 } from "./engine";
+import { verifiedTemplates } from "./verified-journeys";
 const personal = create("Admissions", parse("1. Apply\n2. Interview").rows);
+test("verified journeys round-trip and unlock steps in source order", () => {
+	expect(new Set(verifiedTemplates.map((item) => item.id)).size).toBe(5);
+	for (const template of verifiedTemplates) {
+		expect(template.sha256).toMatch(/^[a-f0-9]{64}$/);
+		let state = startVerified(template);
+		expect(transition(state, 1)).toBe(state);
+		for (const index of template.steps.keys()) state = transition(state, index);
+		expect(state.done).toHaveLength(template.steps.length);
+		expect(library.parse([state])).toEqual([state]);
+		expect(transition(state, 0).done).toEqual([]);
+	}
+});
+
+test("the verified label and recovery notes require the pinned journey", () => {
+	const kerala = verifiedTemplates.find(
+		(item) => item.jurisdiction === "Kerala",
+	);
+	if (!kerala) throw Error("Kerala fixture missing");
+	const journey = startVerified(kerala);
+	expect(library.safeParse([{ ...journey, rows: personal.rows }]).success).toBe(
+		false,
+	);
+	expect(
+		library.safeParse([{ ...journey, id: "verified-unknown-v1" }]).success,
+	).toBe(false);
+	expect(advice(journey, 2, 0)).toContain("qualification");
+	expect(advice(journey, 2, 9)).toBe(advice(personal, 0, 9));
+	expect(advice(journey, 0, 0)).toBe(advice(personal, 0, 0));
+});
 test("requires valid ordered dependency references", () => {
 	for (const needs of [[0], [-1], [2]])
 		expect(graph.safeParse([{ title: "A", ref: "L1", needs }]).success).toBe(

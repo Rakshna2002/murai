@@ -157,6 +157,73 @@ try {
 	await page.getByRole("alert").waitFor();
 	assert.deepEqual(errors, []);
 	console.log("guest flows passed");
+	const guides = await browser.newPage({
+		viewport: { width: 390, height: 844 },
+	});
+	await guides.goto("http://127.0.0.1:4188");
+	const guideButton = (name) =>
+		guides.getByRole("button", { name, exact: true }).click();
+	const browseGuides = async () => {
+		await guideButton("New journey");
+		await guideButton("Browse verified journeys");
+	};
+	await guides.getByTitle("Privacy and storage").click();
+	await guideButton("Save on this device");
+	const catalog = [
+		[
+			"PM-USP CSSS · Fresh application",
+			"https://scholarships.gov.in/public/schemeGuidelines/FAQ_DOHE_CSSS.pdf",
+			5,
+		],
+		[
+			"AICTE Swanath · Fresh application",
+			"https://dte.nagaland.gov.in/wp-content/uploads/2026/10/Swanath-Scheme.pdf",
+			4,
+		],
+		[
+			"Nagaland · Common Scholarship Portal",
+			"https://scholarship.nagaland.gov.in/how-to-apply",
+			6,
+		],
+		[
+			"Odisha · State scholarship application",
+			"https://scholarship.odisha.gov.in/website/how-to-apply",
+			4,
+		],
+		[
+			"Kerala · e-grantz post-matric application",
+			"https://egrantz.kerala.gov.in/Registration/get_allfaqs",
+			5,
+		],
+	];
+	for (const [name, source, steps] of catalog) {
+		await browseGuides();
+		if (name.startsWith("PM-USP")) {
+			await guides.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+			assert.deepEqual(
+				await guides.evaluate(async () =>
+					(await window.axe.run()).violations.map((v) => v.id),
+				),
+				[],
+			);
+		}
+		await guideButton(`Start ${name}`);
+		await guides.getByRole("heading", { name, exact: true }).waitFor();
+		assert.equal(
+			await guides.locator(".detail a.source").first().getAttribute("href"),
+			source,
+		);
+		for (let step = 0; step < steps; step++) await guideButton("Mark complete");
+		await guides.getByText(/All steps complete/).waitFor();
+	}
+	await guides.reload();
+	await browseGuides();
+	await guideButton("Resume Kerala · e-grantz post-matric application");
+	await guides.getByText(/All steps complete/).waitFor();
+	await guides.close();
+	console.log(
+		"Five verified journeys, mobile catalog, official references and saved resume passed",
+	);
 	const sheet = await browser.newPage();
 	await sheet.setContent(
 		'<p>Checklist</p><p>Prepare a transcript.</p><p style="page-break-before: always">Submit the application form.</p>',

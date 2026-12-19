@@ -26,9 +26,26 @@ import {
 	UserRound,
 } from "lucide-react";
 import { copy, extras, steps } from "./content";
-import { Card, Help, Intake, Modal, Source } from "./dialogs";
-import { open, ready, sample, tasks, transition, type Journey } from "./engine";
+import {
+	Card,
+	Help,
+	Intake,
+	Modal,
+	Source,
+	VerifiedCatalog,
+	VerifiedSource,
+} from "./dialogs";
+import {
+	open,
+	ready,
+	sample,
+	startVerified,
+	tasks,
+	transition,
+	type Journey,
+} from "./engine";
 import { clear, load, save } from "./storage";
+import { verifiedTemplate } from "./verified-journeys";
 
 const next = (j: Journey) => j.rows.findIndex((_, n) => !j.done.includes(n));
 function App() {
@@ -42,6 +59,7 @@ function App() {
 	const detail = useRef<HTMLElement>(null);
 	const j = list[0],
 		demo = j?.id === "sample",
+		template = j && verifiedTemplate(j.id),
 		row = j?.rows[i],
 		done = j?.done.includes(i),
 		current = j ? next(j) : -1,
@@ -221,7 +239,11 @@ function App() {
 						<section className="hero">
 							<div className="tag">
 								<GraduationCap />
-								{demo ? copy.archive : "Personal journey · Unverified"}
+								{demo
+									? copy.archive
+									: template
+										? `Source-checked guide · ${template.jurisdiction}`
+										: "Personal journey · Unverified"}
 							</div>
 							<h2>{j.name}</h2>
 							<div className="meter">
@@ -238,6 +260,7 @@ function App() {
 								/>
 							</div>
 						</section>
+						{template && <p className="guide-scope">{template.overview}</p>}
 						<div className="grid">
 							<section className="panel trail" id="map">
 								<header>
@@ -338,7 +361,8 @@ function App() {
 								<p>
 									{demo
 										? steps[i][1]
-										: "From your personal instructions. Confirm requirements with the issuer before marking complete."}
+										: (template?.steps[i].detail ??
+											"From your personal instructions. Confirm requirements with the issuer before marking complete.")}
 								</p>
 								{!open(j, i) && (
 									<div className="notice">
@@ -418,6 +442,8 @@ function App() {
 										Official FAQ · {row.ref}
 										<ChevronRight />
 									</button>
+								) : template ? (
+									<VerifiedSource template={template} reference={row.ref} />
 								) : (
 									<div>
 										<p>{row.ref} · Unverified personal step</p>
@@ -500,10 +526,48 @@ function App() {
 				<Modal title={modal} close={close}>
 					{modal === "New journey" &&
 						(list.length >= 50 ? (
-							<p>Remove a journey first. This browser supports 50.</p>
+							<>
+								<p>Remove a journey first. This browser supports 50.</p>
+								<button
+									type="button"
+									className="outline"
+									onClick={() => show("Verified journeys")}
+								>
+									Browse verified journeys
+								</button>
+							</>
 						) : (
-							<Intake start={activate} />
+							<>
+								<button
+									type="button"
+									className="outline"
+									onClick={() => show("Verified journeys")}
+								>
+									Browse verified journeys <ArrowRight />
+								</button>
+								<Intake start={activate} />
+							</>
 						))}
+					{modal === "Verified journeys" && (
+						<>
+							<button
+								type="button"
+								className="outline"
+								onClick={() => show("New journey")}
+							>
+								Use your own instructions
+							</button>
+							<VerifiedCatalog
+								journeys={list}
+								choose={(item) =>
+									activate(
+										list.find((journey) => journey.id === item.id) ??
+											startVerified(item),
+									)
+								}
+							/>
+						</>
+					)}
 					{modal === "My journeys" && (
 						<>
 							{list.map((x, n) => (

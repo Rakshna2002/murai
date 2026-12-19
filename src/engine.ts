@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { categories, copy, steps, extras } from "./content";
 import { intakeSource, type IntakeSource } from "./intake-source";
+import { verifiedTemplate, type VerifiedTemplate } from "./verified-journeys";
 const item = z.object({
 	title: z.string().trim().min(1).max(220),
 	ref: z.string().max(64),
@@ -65,6 +66,36 @@ export const sample = create(
 );
 sample.done = [0, 1];
 sample.checks = ["0.0", "0.1", "1.0", "1.1"];
+
+function verifiedRows(template: VerifiedTemplate) {
+	return template.steps.map(({ title, ref }, index) => ({
+		title,
+		ref,
+		needs: index ? [index - 1] : [],
+	}));
+}
+
+export function startVerified(template: VerifiedTemplate) {
+	return create(template.name, verifiedRows(template), template.id);
+}
+
+function matchesTemplate(j: Journey) {
+	if (j.id === "sample") {
+		return (
+			j.name === sample.name &&
+			JSON.stringify(j.rows) === JSON.stringify(sample.rows)
+		);
+	}
+	if (!j.id.startsWith("verified-")) return true;
+	const template = verifiedTemplate(j.id);
+	return (
+		!!template &&
+		!j.source &&
+		j.name === template.name &&
+		JSON.stringify(j.rows) === JSON.stringify(verifiedRows(template))
+	);
+}
+
 export function tasks(j: Journey, i: number): string[] {
 	if (j.id !== "sample") return [];
 	return [
@@ -100,9 +131,7 @@ export const library = z
 			new Set(list.map((j) => j.id)).size === list.length &&
 			list.every(
 				(j) =>
-					(j.id !== "sample" ||
-						(j.name === sample.name &&
-							JSON.stringify(j.rows) === JSON.stringify(sample.rows))) &&
+					matchesTemplate(j) &&
 					new Set(j.done).size === j.done.length &&
 					j.done.every((i) => !!j.rows[i] && ready(j, i)),
 			),
@@ -145,7 +174,10 @@ export function suggest(text: string) {
 	return matches.length === 1 ? matches[0] : 7;
 }
 export function advice(j: Journey, i: number, k: number) {
-	if (j.id !== "sample") return copy.unknown;
+	if (j.id !== "sample") {
+		const recovery = verifiedTemplate(j.id)?.steps[i]?.recovery;
+		return recovery?.category === k ? recovery.detail : copy.unknown;
+	}
 	if (k === 8)
 		return "Q18 · The archived FAQ rules out correcting an incorrect institution after final submission. No correction route is documented here.";
 	if (k === 9)

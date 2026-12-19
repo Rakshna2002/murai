@@ -27,3 +27,9 @@ Node 24, Windows, headless Edge. Synthetic inputs only.
 - Rendered and inspected an image-only English PDF fixture. Edge recognized its instruction, displayed the OCR warning, and saved the step with its OCR page reference. This passed both with manual selection and with live Qwen 2.5 in Ollama.
 - A PDF with an unreadable image produced the expected error. Selectable-text intake, multi-excerpt order, live official HTML and PDF sources, and standalone text PDF intake passed.
 - The 13 unit tests, lint error check and release build passed. OCR was evaluated on a clean raster fixture in Edge. Handwriting, other languages, and accuracy on degraded scans were outside this test.
+
+## Verified English catalog
+
+- Edge opened and completed both central scheme guides and the three state guides, checked their evidence link destinations and resumed the completed Kerala guide after reload. The mobile catalog showed no axe violations during the check.
+- Fifteen unit tests passed, including versioned guide validation, dependency progress and scoped recovery. The release build and existing PDF, OCR and standalone checks passed.
+- These tests use local progress only. The source review and limits are documented in [the source register](VERIFIED_JOURNEYS.md).

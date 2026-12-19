@@ -2,6 +2,12 @@ import { LocalAssist, LocalRequest } from "./LocalAssist";
 import { enabled, intakeLimit, localIntake, readSelection } from "./provider";
 import { canFetchOfficial, ImportInputs } from "./ImportInputs";
 import type { ImportedText } from "./intake-source";
+import {
+	sourcesReviewedOn,
+	verifiedTemplate,
+	verifiedTemplates,
+	type VerifiedTemplate,
+} from "./verified-journeys";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Copy, ExternalLink, X } from "lucide-react";
 import { categories, copy, fields, url } from "./content";
@@ -49,6 +55,74 @@ export function Source() {
 		<a className="source" href={url} target="_blank" rel="noreferrer">
 			Ministry of Education · 2025–26 FAQ <ExternalLink size={16} />
 		</a>
+	);
+}
+
+export function VerifiedSource({
+	template,
+	reference,
+}: {
+	template: VerifiedTemplate;
+	reference: string;
+}) {
+	return (
+		<div>
+			<p>
+				{template.authority} · {reference}. Source checked {sourcesReviewedOn}.
+			</p>
+			<a
+				className="source"
+				href={template.sourceUrl}
+				target="_blank"
+				rel="noreferrer"
+			>
+				{template.sourceLabel} <ExternalLink size={16} />
+			</a>
+			<a
+				className="source"
+				href={template.portalUrl}
+				target="_blank"
+				rel="noreferrer"
+			>
+				Open official portal <ExternalLink size={16} />
+			</a>
+		</div>
+	);
+}
+
+export function VerifiedCatalog({
+	journeys,
+	choose,
+}: {
+	journeys: Journey[];
+	choose: (template: VerifiedTemplate) => void;
+}) {
+	return (
+		<>
+			<p>
+				Choose a central or state journey. Check the official portal for current
+				eligibility, documents and deadlines.
+			</p>
+			{verifiedTemplates.map((template) => {
+				const saved = journeys.find((journey) => journey.id === template.id);
+				return (
+					<section className="verified-card" key={template.id}>
+						<span className="eyebrow">{template.jurisdiction}</span>
+						<h3>{template.name}</h3>
+						<p>{template.overview}</p>
+						<button
+							type="button"
+							className="outline"
+							disabled={!saved && journeys.length >= 50}
+							onClick={() => choose(template)}
+						>
+							{saved ? "Resume" : "Start"} {template.name}{" "}
+							<ArrowRight size={16} />
+						</button>
+					</section>
+				);
+			})}
+		</>
 	);
 }
 export function Intake({ start }: { start: (j: Journey) => void }) {
@@ -393,6 +467,7 @@ export function Help({
 	record: (n: number) => void;
 	share: () => void;
 }) {
+	const template = verifiedTemplate(j.id);
 	const [text, write] = useState(""),
 		[choice, choose] = useState(j.blocks[i] ?? 7);
 	return (
@@ -438,6 +513,9 @@ export function Help({
 						{advice(j, i, choice)}
 					</div>
 					{j.id === "sample" && <Source />}
+					{template && (
+						<VerifiedSource template={template} reference={j.rows[i].ref} />
+					)}
 					<div className="actions">
 						<button type="button" className="primary" onClick={share}>
 							Create Stuck Card

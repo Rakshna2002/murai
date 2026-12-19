@@ -1,5 +1,7 @@
 # Local preview
 
+Added five source-checked English journeys for central scholarship schemes and state portals in Nagaland, Odisha and Kerala.
+
 Added local English OCR for scanned PDF pages in the web app. Recognized text flows into manual review or the existing Ollama draft workflow, with OCR-labeled page references.
 
 Learners can now combine reviewed steps from multiple PDF pages or official source sections into one journey, with source references and ordering preserved.

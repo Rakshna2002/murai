@@ -29,7 +29,7 @@ Official URL, manual entry | Approved page yields dated preview or refusal | Loc
 Ollama, nuanced language | Opt into extraction, explanation, blocker and diagnosis suggestions and interpretation of listed options. Preview covers blocker categories and source-line selection for pasted text. | Loopback adapter and installed model | Validate schema, quotes and IDs | Live scorecard and malformed output tests
 Accounts, device loss | Optional login, settings, recovery, logout and deletion | Managed auth and owner-scoped database | Expiry, origin checks and row policies | Two-user isolation tests
 Guest conversion, duplicate progress | Preview import, resolve conflicts and resume elsewhere | Transactional sync after login | Consent and safe retries | Interrupted migration replay
-Breadth, narrow examples | Navigate reviewed admissions or internship process without code changes | Additional official graph | Independent source review | Second domain trace
+Breadth, narrow examples | Navigate source-checked central and state scholarship guides | Versioned data templates for two central schemes and three states | Step references, review date, and portal links | Five journey browser trace. Additional process domains and independent review remain open.
 
 ## P2 · R3 expansion
 Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence

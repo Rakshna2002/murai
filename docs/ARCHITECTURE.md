@@ -36,3 +36,5 @@ In the web build, pages without selectable text are rasterized one at a time and
 The draft editor holds selections per excerpt during intake. When the learner starts a journey, it assembles the approved selections in source order within the existing 30-step graph limit. Source references are retained and linear dependencies are rebuilt across excerpt boundaries.
 
 The local Vite server supports two exact official URLs. It strips markup from HTML and passes PDF bytes to the browser worker. It preserves the canonical URL, retrieval time and SHA-256 of the fetched bytes. Network requests use HTTPS, reject redirects and connect only to the public IPv4 address validated during DNS lookup. Static deployments continue to support local PDF parsing and pasted text.
+
+English catalog definitions have versioned IDs, jurisdiction, authority, official reference links and a recorded source fingerprint. Starting from the catalog creates a deterministic journey. The library verifies saved catalog steps against the pinned definition. Preserve older definitions when introducing new source revisions so saved journeys can still resume.

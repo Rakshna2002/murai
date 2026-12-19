@@ -7,6 +7,8 @@ A guest-first process navigator for learners across India who need to understand
 Use Node 24 and npm. Run npm ci, npm run release, then open Murai.html in Edge. For development use npm run dev. Deploy dist to static HTTPS hosting at the site root. No account, model, external fonts or keys required. File URL storage and clipboard behavior depend on the browser. Prefer localhost for reliable origin storage.
 
 ## Try it
+To start a source-checked guide, choose **New journey → Browse verified journeys**. The English catalog covers PM-USP CSSS, AICTE Swanath, Nagaland’s Common Scholarship Portal, Odisha’s State Scholarship Portal, and Kerala e-grantz. Each guide links to the official source and shows when it was checked. Use the portal for current dates and eligibility.
+
 1. The archived PM-USP practice journey begins with two example steps complete. Open Guest and choose device saving if you want progress after reload.
 2. Select I’m stuck, describe a missing certificate, confirm the category and inspect the source. Preview a Stuck Card and check it for sensitive content before copying.
 3. Clear the blocker, check the documents and answer the conditional questions. Mark complete, reload and reopen a predecessor to see dependent progress change.
