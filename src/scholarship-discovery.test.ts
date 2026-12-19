@@ -127,6 +127,53 @@ test("targeted sources distinguish MBBS from pharmacy and PG life science from g
 	expect(ids("MSc physics")).not.toContain("verified-reliance-pg-v1");
 });
 
+test.each([
+	{
+		goal: "I want to do B.A. LL.B. after Class 12",
+		subject: "Law",
+		level: "undergraduate",
+		includes: "verified-ffe-wsp-v1",
+		excludes: "verified-reliance-pg-v1",
+	},
+	{
+		goal: "M.E. in electrical",
+		subject: "Engineering",
+		level: "postgraduate",
+		includes: "verified-reliance-pg-v1",
+		excludes: "verified-ffe-wsp-v1",
+	},
+	{
+		goal: "I’m doing a B.A. in Psychology",
+		subject: "Arts and education",
+		level: "undergraduate",
+		includes: "verified-tata-pankh-v1",
+		excludes: "verified-mahadbt-dte-ebc-v1",
+	},
+	{
+		goal: "M.Sc. in Biotech",
+		subject: "Life sciences",
+		level: "postgraduate",
+		includes: "verified-reliance-pg-v1",
+		excludes: "verified-reliance-ug-v1",
+	},
+	{
+		goal: "D.Pharm",
+		subject: "Medicine",
+		level: "diploma",
+		includes: "verified-depwd-postmatric-v1",
+		excludes: "verified-ffe-wsp-v1",
+	},
+])(
+	"interprets the sample learner goal $goal",
+	({ goal, subject, level, includes, excludes }) => {
+		const result = findScholarships(goal);
+		const ids = result.matches.map((entry) => entry.templateId);
+		expect(result).toMatchObject({ subject, level });
+		expect(ids).toContain(includes);
+		expect(ids).not.toContain(excludes);
+	},
+);
+
 test("regional routes and a deadline without a confirmed window remain distinct", () => {
 	const ids = (query: string) =>
 		findScholarships(query).matches.map((entry) => entry.templateId);

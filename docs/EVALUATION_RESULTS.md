@@ -45,3 +45,11 @@ Node 24, Windows, headless Edge. Synthetic inputs only.
 - All 20 unit tests passed. The rules were checked at the India-time deadline boundary and when rolling-intake evidence becomes stale.
 - Edge verified the open-only filter on nursing and medicine queries. It recognized the listed ECSS closure, excluded the unconfirmed WSP–FFE window from open results, and started the Sitaram Jindal journey. The existing application and standalone checks passed.
 - Application availability is based on [provider snapshots](VERIFIED_JOURNEYS.md) collected on 19 December 2026.
+
+## Discovery validation on the 16-scholarship build
+
+Five scripted goals reproduced missed or misclassified matches. B.A. LL.B., M.E. in electrical, B.A. in psychology, M.Sc. in biotech and D.Pharm now return their expected course group and level and include a relevant catalog route. Each test also checks that an incompatible listing is excluded.
+
+At mobile width, Edge submitted the law search by keyboard, switched an already submitted physics search to doctoral study, recovered from an empty private-funding filter and returned focus to the funding control. Existing checks covered opening official evidence and starting and resuming a journey. The 32-test suite, lint, release builds and Edge suite passed.
+
+The scripted tasks have no participant results. Use the session guide to measure relevance, understanding of statuses and whether learners can start and resume a journey independently. [Learner session guide](DISCOVERY_LEARNER_TEST.md)

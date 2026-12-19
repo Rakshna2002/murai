@@ -37,6 +37,7 @@ const subjects = [
 			"life science",
 			"life sciences",
 			"biotechnology",
+			"biotech",
 			"microbiology",
 			"biochemistry",
 			"botany",
@@ -52,6 +53,10 @@ const subjects = [
 			"b tech",
 			"mtech",
 			"m tech",
+			"b e",
+			"m e",
+			"beng",
+			"meng",
 			"polytechnic",
 		],
 	},
@@ -64,6 +69,12 @@ const subjects = [
 			"dentistry",
 			"bds",
 			"pharmacy",
+			"dpharm",
+			"d pharm",
+			"bpharm",
+			"b pharm",
+			"mpharm",
+			"m pharm",
 			"physiotherapy",
 			"healthcare",
 		],
@@ -105,6 +116,8 @@ const subjects = [
 			"humanities",
 			"history",
 			"literature",
+			"psychology",
+			"sociology",
 			"design",
 			"education",
 			"teacher",
@@ -252,6 +265,7 @@ const opportunities: readonly Opportunity[] = [
 			"life science",
 			"life sciences",
 			"biotechnology",
+			"biotech",
 			"microbiology",
 			"biochemistry",
 		],
@@ -339,7 +353,10 @@ function normalize(text: string) {
 		.toLowerCase()
 		.normalize("NFKC")
 		.replace(/[^a-z0-9]+/g, " ")
-		.trim();
+		.trim()
+		.replace(/\b(?:ll b|l l b)\b/g, "llb")
+		.replace(/\b(?:ll m|l l m)\b/g, "llm")
+		.replace(/\bb a llb\b/g, "ba llb");
 }
 
 export function findScholarships(goal: string, preferred: StudyLevel = "any") {
@@ -360,13 +377,13 @@ export function findScholarships(goal: string, preferred: StudyLevel = "any") {
 			? preferred
 			: /\b(phd|ph d|doctorate|doctoral)\b/.test(query)
 				? "doctoral"
-				: /\b(postgraduate|post graduate|masters|master|mba|mca|m sc|msc|mtech|m tech|llm|mcom)\b/.test(
+				: /\b(postgraduate|post graduate|masters|master|mba|mca|m sc|msc|mtech|m tech|m e|meng|m ?pharm|llm|mcom)\b/.test(
 							query,
 						) && !/\bintegrated\b/.test(query)
 					? "postgraduate"
-					: /\b(diploma|gnm|anm|polytechnic)\b/.test(query)
+					: /\b(diploma|gnm|anm|polytechnic|d ?pharm)\b/.test(query)
 						? "diploma"
-						: /\b(undergraduate|bachelor|bachelors|degree|btech|b tech|bsc|b sc|llb|ballb|mbbs|bca|bba|bcom|b com|b ed)\b|\bintegrated (mtech|m tech)\b/.test(
+						: /\b(undergraduate|bachelor|bachelors|degree|btech|b tech|b e|beng|b ?pharm|bsc|b sc|b a|llb|ballb|mbbs|bca|bba|bcom|b com|b ed)\b|\bintegrated (mtech|m tech)\b/.test(
 									query,
 								)
 							? "undergraduate"

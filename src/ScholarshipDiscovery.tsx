@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import type { Journey } from "./engine";
 import {
@@ -44,6 +44,8 @@ export function ScholarshipDiscovery({
 	const [funding, setFunding] = useState<Funding | "All">("All");
 	const [openOnly, setOpenOnly] = useState(false);
 	const [result, setResult] = useState<ReturnType<typeof findScholarships>>();
+	const fundingSelect = useRef<HTMLSelectElement>(null);
+	const filtersApplied = funding !== "All" || openOnly;
 	const matches = result?.matches
 		.map((entry) => ({
 			entry,
@@ -97,8 +99,10 @@ export function ScholarshipDiscovery({
 						const chosen = levelOptions.find(
 							(option) => option.value === event.target.value,
 						);
-						if (chosen) setLevel(chosen.value);
-						setResult(undefined);
+						if (chosen) {
+							setLevel(chosen.value);
+							if (result) setResult(findScholarships(goal, chosen.value));
+						}
 					}}
 				>
 					{levelOptions.map((option) => (
@@ -116,6 +120,7 @@ export function ScholarshipDiscovery({
 					<label htmlFor="discovery-funding">Funding type</label>
 					<select
 						id="discovery-funding"
+						ref={fundingSelect}
 						value={funding}
 						onChange={(event) => {
 							const chosen = event.target.value;
@@ -149,12 +154,25 @@ export function ScholarshipDiscovery({
 							Try a course name such as nursing, engineering, law or commerce.
 						</p>
 					)}
-					{result.subject && !matches?.length && (
-						<p>
-							No catalog matches for this search. Try a different study level or
-							funding or availability filter if it applies to you.
-						</p>
-					)}
+					{result.subject &&
+						!matches?.length &&
+						(result.matches.length > 0 && filtersApplied ? (
+							<>
+								<p>No matches with these funding or availability filters.</p>
+								<button
+									type="button"
+									onClick={() => {
+										setFunding("All");
+										setOpenOnly(false);
+										fundingSelect.current?.focus();
+									}}
+								>
+									Clear funding and availability filters
+								</button>
+							</>
+						) : (
+							<p>No catalog matches for this course and study level.</p>
+						))}
 					{result.subject &&
 						matches?.map(({ entry, status }) => {
 							const template = verifiedTemplate(entry.templateId);

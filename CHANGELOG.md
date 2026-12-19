@@ -1,5 +1,7 @@
 # Local preview
 
+Improved recognition of course abbreviations and subject names. Study-level changes refresh existing results, and learners can clear funding and availability filters when the filtered list is empty.
+
 Expanded search to sixteen scholarships with NEC Merit, Maharashtra's DTE fee scholarship and Tata Capital Pankh. Added a Doctoral study level and show a published deadline separately when the provider's current intake still needs checking.
 
 Added English search and journeys for ICAR National Talent Scholarship, DEPwD Post Matric Scholarship and the Azim Premji Scholarship. The thirteen opportunities include seven government and six private listings.
