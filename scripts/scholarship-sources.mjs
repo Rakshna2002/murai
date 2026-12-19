@@ -56,3 +56,12 @@ export const nspTitles = {
 	),
 	"verified-ugc-pg-v1": ["national scholarship for post graduate studies"],
 };
+
+export const reviewNames = {
+	"verified-csss-v1": "PM-USP CSSS",
+	"verified-swanath-v1": "AICTE Swanath",
+	"verified-pragati-v1": "AICTE Pragati",
+	"verified-saksham-v1": "AICTE Saksham",
+	"verified-ugc-pg-v1": "UGC National Scholarship for Post Graduate Studies",
+	"verified-jindal-v1": "Sitaram Jindal Foundation Scholarship",
+};
