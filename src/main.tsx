@@ -2,7 +2,14 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/fraunces";
 import "./style.css";
 import { enabled } from "./provider";
-import { useEffectEvent, useEffect, useRef, useState } from "react";
+import {
+	lazy,
+	Suspense,
+	useEffectEvent,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
 	ArrowRight,
@@ -47,7 +54,9 @@ import {
 import { clear, load, save } from "./storage";
 import { verifiedTemplate } from "./verified-journeys";
 import { ScholarshipDiscovery } from "./ScholarshipDiscovery";
+import { accountAvailable } from "./account-config";
 
+const AccountProgressPanel = lazy(() => import("./AccountProgressPanel"));
 const next = (j: Journey) => j.rows.findIndex((_, n) => !j.done.includes(n));
 function App() {
 	const [list, setList] = useState([sample]),
@@ -634,6 +643,11 @@ function App() {
 								Session data disappears on reload. Raw intake text and Stuck
 								Cards are never saved automatically.
 							</p>
+							{accountAvailable && mode !== "loading" && (
+								<button type="button" onClick={() => show("Account progress")}>
+									Account progress
+								</button>
+							)}
 							{mode !== "saved" && !error.includes("read") && (
 								<button
 									type="button"
@@ -700,6 +714,17 @@ function App() {
 							)}
 							<Source />
 						</>
+					)}
+					{modal === "Account progress" && accountAvailable && (
+						<Suspense fallback={<p role="status">Loading account tools…</p>}>
+							<AccountProgressPanel
+								journeys={list}
+								restore={(items) => {
+									swap(items);
+									announce("Account progress applied on this device.");
+								}}
+							/>
+						</Suspense>
 					)}
 					{modal === "Get unstuck" && (
 						<Help

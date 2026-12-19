@@ -80,3 +80,27 @@ export const copy = {
 	unknown:
 		"No documented route for this situation here. Ask the responsible institution to confirm what is possible before acting.",
 };
+
+export const accountText = {
+	about:
+		"Use an email code to move progress for verified journeys between devices. Murai transfers each journey’s version and completed step count. Notes, documents, personal journeys and search text stay on this device.",
+	checking: "Checking sign-in…",
+	busy: "Working…",
+	signedIn: "Signed in for this tab.",
+	signedOut: "Signed out. Device journeys are still available.",
+	session: "Sign-in lasts until you sign out, reload or close this tab.",
+	codeSent: "Check your email for a sign-in code.",
+	codeSendError: "The code could not be sent. Check the address and try again.",
+	codeVerifyError:
+		"The code could not be verified. Check it or request another code.",
+	signOutError:
+		"Sign-out could not be confirmed. Close the tab to end this tab’s session.",
+	checked: "Account copy checked.",
+	readError: "Could not read the account copy. Try checking it again.",
+	changedElsewhere:
+		"The account copy changed on another device. Check it again before trying to save.",
+	saved: "Progress saved to your account.",
+	erased: "Account progress erased.",
+	writeError:
+		"The change could not be confirmed. Check the account copy before trying again.",
+};

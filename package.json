@@ -8,12 +8,14 @@
 		"test": "vitest run",
 		"lint": "biome lint src server vite.config.ts",
 		"e2e": "node browser.mjs",
+		"e2e:accounts": "node browser-accounts.mjs",
 		"release": "npm run build && vite build --mode standalone --outDir .tmp/standalone && node package-release.mjs",
 		"dev:ai": "vite --mode local-ai --host 127.0.0.1"
 	},
 	"dependencies": {
 		"@fontsource-variable/dm-sans": "latest",
 		"@fontsource-variable/fraunces": "latest",
+		"@supabase/supabase-js": "2.120.1",
 		"@tesseract.js-data/eng": "^1.0.0",
 		"idb-keyval": "latest",
 		"ipaddr.js": "^2.5.0",
@@ -28,6 +30,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "latest",
+		"@electric-sql/pglite": "0.6.3",
 		"@types/node": "^24",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",

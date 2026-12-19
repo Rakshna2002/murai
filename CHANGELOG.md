@@ -1,5 +1,7 @@
 # Local preview
 
+Added optional email-code sign-in and explicit transfer of verified journey progress between devices for configured Supabase web previews. Added revision checks, account progress erasure, and device restore previews.
+
 Improved recognition of course abbreviations and subject names. Study-level changes refresh existing results, and learners can clear funding and availability filters when the filtered list is empty.
 
 Expanded search to sixteen scholarships with NEC Merit, Maharashtra's DTE fee scholarship and Tata Capital Pankh. Added a Doctoral study level and show a published deadline separately when the provider's current intake still needs checking.
