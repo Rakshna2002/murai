@@ -24,7 +24,7 @@ Delivery, difficult judging | Clean checkout builds and guest demo runs | Lockfi
 ## P1 · R2 expanded core
 Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence
 ---|---|---|---|---
-PDF, hard to copy | Page-linked preview or clear refusal for scans | Browser worker feeding excerpt review | Signature, byte, page and time limits, text only, discard buffers | Edge checked wrong file signature, image-only PDF and page references
+PDF, hard to copy | Page-linked preview, combining reviewed steps across pages, and clear refusal for scans | Browser worker feeding excerpt review | Signature, byte, page and time limits, text only, discard buffers | Edge checked wrong file signature, image-only PDF and page references
 Official URL, manual entry | Approved page yields dated preview or refusal | Local server and exact allowlist for two endpoints | HTTPS, pinned public destination, no redirects or credentials, bounded body and time | Live HTML and PDF sources, destination validation and origin refusal
 Ollama, nuanced language | Opt into extraction, explanation, blocker and diagnosis suggestions and interpretation of listed options. Preview covers blocker categories and source-line selection for pasted text. | Loopback adapter and installed model | Validate schema, quotes and IDs | Live scorecard and malformed output tests
 Accounts, device loss | Optional login, settings, recovery, logout and deletion | Managed auth and owner-scoped database | Expiry, origin checks and row policies | Two-user isolation tests

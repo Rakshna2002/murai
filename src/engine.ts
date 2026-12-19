@@ -6,10 +6,11 @@ const item = z.object({
 	ref: z.string().max(64),
 	needs: z.array(z.number().int().nonnegative()).max(30),
 });
+export const journeyStepLimit = 30;
 export const graph = z
 	.array(item)
 	.min(1)
-	.max(30)
+	.max(journeyStepLimit)
 	.refine((rows) =>
 		rows.every(
 			(r, i) =>

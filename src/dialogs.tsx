@@ -5,7 +5,17 @@ import type { ImportedText } from "./intake-source";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Copy, ExternalLink, X } from "lucide-react";
 import { categories, copy, fields, url } from "./content";
-import { advice, create, parse, suggest, type Journey } from "./engine";
+import {
+	advice,
+	create,
+	journeyStepLimit,
+	parse,
+	suggest,
+	type Journey,
+} from "./engine";
+
+type DraftRows = ReturnType<typeof parse>["rows"];
+type ExcerptDrafts = Record<number, DraftRows>;
 
 export function Modal({
 	title,
@@ -48,10 +58,46 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 		[imported, setImported] = useState<ImportedText>(),
 		[excerptIndex, setExcerptIndex] = useState(0),
 		[preview, review] = useState<ReturnType<typeof parse>>(),
+		[kept, setKept] = useState<ExcerptDrafts>({}),
 		[excluded, setExcluded] = useState<string[]>([]);
 	const canUseLocalAI = enabled();
 	const excerpt = imported?.excerpts[excerptIndex];
 	const instructions = mode === "paste" ? raw : (excerpt?.text ?? "");
+	const selected =
+		preview?.rows.filter((row) => !excluded.includes(row.ref)) ?? [];
+	const keptCount = Object.values(kept).reduce(
+		(total, rows) => total + rows.length,
+		0,
+	);
+	const draftCount = excerpt
+		? keptCount - (kept[excerptIndex]?.length ?? 0) + selected.length
+		: selected.length;
+	const canKeep =
+		selected.length > 0 &&
+		selected.every((row) => row.title.trim()) &&
+		draftCount <= journeyStepLimit;
+	function startDraft(rows: DraftRows) {
+		start(
+			create(
+				name,
+				rows.map((row, index) => ({
+					...row,
+					needs: index ? [index - 1] : [],
+				})),
+				undefined,
+				imported?.source,
+			),
+		);
+	}
+	function backToSource() {
+		setExcluded([]);
+		review(undefined);
+	}
+	function discardSource() {
+		setImported(undefined);
+		setExcerptIndex(0);
+		setKept({});
+	}
 	function reviewDraft(
 		draft: ReturnType<typeof parse>,
 		selectManually = false,
@@ -85,6 +131,7 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 						<select
 							aria-labelledby="intake-source-type"
 							value={mode}
+							disabled={keptCount > 0}
 							onChange={(event) => {
 								const value = event.target.value;
 								if (
@@ -93,8 +140,7 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 									value === "official"
 								)
 									setMode(value);
-								setImported(undefined);
-								setExcerptIndex(0);
+								discardSource();
 							}}
 						>
 							<option value="paste">Pasted instructions</option>
@@ -137,10 +183,7 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 									</select>
 								</label>
 								{imported.warning && <p role="status">{imported.warning}</p>}
-								<p>
-									Choose one excerpt for this draft. Review the rest of the
-									source for missing information.
-								</p>
+								<p>Review each relevant excerpt and keep the steps you need.</p>
 								<details>
 									<summary>Read selected excerpt</summary>
 									<pre>{excerpt.text}</pre>
@@ -148,12 +191,11 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 								<button
 									type="button"
 									className="outline"
-									onClick={() => {
-										setImported(undefined);
-										setExcerptIndex(0);
-									}}
+									onClick={discardSource}
 								>
-									Change source
+									{keptCount
+										? "Discard kept steps and change source"
+										: "Change source"}
 								</button>
 							</>
 						) : (
@@ -211,6 +253,47 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 							}
 						/>
 					)}
+					{excerpt && keptCount > 0 && (
+						<section aria-label="Kept steps">
+							<p role="status">
+								{keptCount} of {journeyStepLimit} possible steps kept.
+							</p>
+							{Object.entries(kept).map(([index, rows]) => (
+								<div className="actions" key={index}>
+									<button
+										type="button"
+										className="outline"
+										onClick={() => {
+											setExcerptIndex(Number(index));
+											review({ rows, omitted: 0 });
+										}}
+									>
+										Edit {rows.length} kept steps from{" "}
+										{imported?.excerpts[Number(index)].label}
+									</button>
+									<button
+										type="button"
+										className="outline"
+										onClick={() => {
+											const remaining = { ...kept };
+											delete remaining[Number(index)];
+											setKept(remaining);
+										}}
+									>
+										Remove steps from {imported?.excerpts[Number(index)].label}
+									</button>
+								</div>
+							))}
+							<button
+								type="button"
+								className="primary"
+								disabled={!name.trim()}
+								onClick={() => startDraft(Object.values(kept).flat())}
+							>
+								Start journey with kept steps
+							</button>
+						</section>
+					)}
 				</>
 			) : (
 				<>
@@ -219,6 +302,12 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 						{preview.omitted} lines skipped. Review the order, conditions and
 						deadlines before continuing. Your steps are unverified.
 					</p>
+					{draftCount > journeyStepLimit && (
+						<p role="alert">
+							A journey can have up to {journeyStepLimit} steps. Clear some
+							selections to continue.
+						</p>
+					)}
 					{preview.rows.map((row, i) => (
 						<div key={row.ref}>
 							<label>
@@ -254,35 +343,36 @@ export function Intake({ start }: { start: (j: Journey) => void }) {
 						</div>
 					))}
 					<div className="actions">
-						<button
-							type="button"
-							className="outline"
-							onClick={() => {
-								setExcluded([]);
-								review(undefined);
-							}}
-						>
+						<button type="button" className="outline" onClick={backToSource}>
 							Edit input
 						</button>
+						{excerpt && (
+							<button
+								type="button"
+								className="outline"
+								disabled={!canKeep}
+								onClick={() => {
+									setKept({ ...kept, [excerptIndex]: selected });
+									backToSource();
+								}}
+							>
+								Keep steps and review another excerpt
+							</button>
+						)}
 						<button
 							type="button"
 							className="primary"
-							disabled={
-								!name.trim() ||
-								preview.rows.length === excluded.length ||
-								preview.rows.some(
-									(r) => !excluded.includes(r.ref) && !r.title.trim(),
+							disabled={!name.trim() || !canKeep}
+							onClick={() =>
+								startDraft(
+									excerpt
+										? Object.values({
+												...kept,
+												[excerptIndex]: selected,
+											}).flat()
+										: selected,
 								)
 							}
-							onClick={() => {
-								const rows = preview.rows
-									.filter((r) => !excluded.includes(r.ref))
-									.map((r, index) => ({
-										...r,
-										needs: index ? [index - 1] : [],
-									}));
-								start(create(name, rows, undefined, imported?.source));
-							}}
 						>
 							Start journey
 						</button>

@@ -8,6 +8,6 @@
 - Pending R3 — link sharing depends on revocation and abuse controls. Tamil and domain expansion need qualified reviewers. Other providers need privacy and cost review. See inventory for completion tests.
 
 ## Current checkpoint
-Local preview running through R1a–d with eight automated engine cases and guest browser flow. Live scholarship audit, full release gates and public hosting open. Optional R2 local classification adapter brought forward. Live model checks still pending.
+The local preview has automated engine and guest browser coverage. The scholarship audit, remaining release gates and public hosting are open. Live smoke tests cover local classification and intake with Ollama.
 
-The source and commit history are now on GitHub. The local preview supports pasted text, text PDFs and two official URLs. Model evaluation on varied documents, OCR, broader source coverage, account sync and broader model extraction remain open.
+The source and commit history are now on GitHub. The local preview supports pasted text, text PDFs and two official URLs. Learners can combine reviewed steps from multiple excerpts in one journey. Model evaluation on varied documents, OCR, broader source coverage, account sync and broader model extraction remain open.

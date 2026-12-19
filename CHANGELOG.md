@@ -1,5 +1,7 @@
 # Local preview
 
+Learners can now combine reviewed steps from multiple PDF pages or official source sections into one journey, with source references and ordering preserved.
+
 Added browser-based PDF import, an allowlisted official URL importer on the local server, and excerpt review with Ollama or manual line selection. Saved drafts retain page or source references and a fingerprint.
 
 Added optional Ollama selection of source lines from pasted instructions. Learners can edit and exclude selected lines before starting a journey. Numbered intake and keyword classification continue to work without a model.

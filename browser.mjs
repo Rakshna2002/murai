@@ -224,12 +224,19 @@ try {
 	assert.deepEqual(intakeViolations, []);
 	if (!process.env.MURAI_E2E_LIVE)
 		await intake.getByLabel("Include page 2 · line 1").check();
+	await command("Keep steps and review another excerpt");
+	await intake.getByText("1 of 30 possible steps kept.").waitFor();
+	await intake.getByLabel("Source excerpt").selectOption({ label: "Page 1" });
+	await command("Choose lines manually");
+	await intake.getByLabel("Include page 1 · line 2").check();
 	await command("Start journey");
+	await intake.getByText("Page 1 · Line 2 · Unverified personal step").waitFor();
+	await command("Mark complete");
 	await intake
 		.getByText("Page 2 · Line 1 · Unverified personal step")
 		.waitFor();
 	await intake.getByText(/Source fingerprint/).waitFor();
-	console.log("PDF import and page provenance passed");
+	console.log("PDF import, multi-excerpt ordering and page provenance passed");
 	if (process.env.MURAI_E2E_LIVE) {
 		const denied = await intake.request.post(
 			"http://127.0.0.1:4188/api/intake/official",

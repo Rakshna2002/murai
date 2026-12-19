@@ -34,7 +34,7 @@ Open **New journey** and choose a source type.
 
 - **PDF document** reads selectable text in the browser. Use a PDF up to 8 MB and 25 pages. Scans require OCR before import. Password-protected files are unsupported.
 - **Official URL** uses the local Murai server. It accepts the listed Nagaland scholarship guide and National Scholarship Portal OTR FAQ. Use pasted instructions or download a public PDF for other sources. Static hosting and the standalone file omit official URL fetching.
-- Pick one excerpt and choose **Find steps with local AI** or **Choose lines manually**. Review the original text and the rest of the document yourself. Murai keeps the source URL and retrieval date for official imports and a source fingerprint for both. Only the approved draft is stored if you enable device saving.
+- Pick an excerpt and choose **Find steps with local AI** or **Choose lines manually**. Use **Keep steps and review another excerpt** to collect steps from more pages or sections. Murai combines up to 30 steps in source order and retains their references. Review the full source for conditions or requirements that the draft may miss. Only the approved draft is stored if you enable device saving.
 
 ## Verify
 Run npm test, npm run lint, npm run release and npm run e2e. The last command requires Microsoft Edge, port 4188 and the built files. For the simulated outage set VITE_OLLAMA_MODEL=test-unavailable during both release and e2e, then rebuild without it.
