@@ -68,7 +68,12 @@ export function applicationStatus(
 			...source,
 		} as const;
 	}
-	if (listing.kind === "deadline") return uncertain;
+	if (listing.kind === "deadline") {
+		return {
+			...uncertain,
+			detail: `The published deadline is ${formatCalendarDay(listing.ends)}. Confirm that applications are being accepted.`,
+		};
+	}
 	if (today < listing.starts) {
 		return {
 			key: "upcoming",

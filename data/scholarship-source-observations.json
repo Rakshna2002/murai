@@ -21,8 +21,14 @@
 	"kerala": {
 		"sha256": "712a55830b2a523267f6566c9f42cc93092dc19b1e83f63bb17aadafa8c5d529"
 	},
+	"mahadbt": {
+		"sha256": "1c85bd8475572b681c34ba51177bcda8c80905d680f3b15fac215d28cd616631"
+	},
 	"nagaland": {
 		"sha256": "0643df8ae27973b8d70de9f99ec3873732c96fe3631d324dba04ce9153894cfc"
+	},
+	"nec": {
+		"sha256": "e775f6a088f83a09e81d629290b1a2bbc4f2f91c382c38f8cb473d987736e662"
 	},
 	"nsp": {
 		"sha256": "46f8040706105d1cc7662d823ae054ced8ef5353f7fc13a6ba89b7d957f75d4d",
@@ -178,6 +184,9 @@
 				"ends": "2026-12-31"
 			}
 		}
+	},
+	"pankh": {
+		"sha256": "5c3194b00567ea959297210c58c4a546d1c20d634cae6d959813fef38960c59e"
 	},
 	"reliance": {
 		"sha256": "6fe3d48b50516d418685e8bee82ae15858ededcd4c75cdcc05e6f1942cb593ab"

@@ -1,4 +1,5 @@
-export type StudyLevel = "any" | "diploma" | "undergraduate" | "postgraduate";
+export type StudyLevel =
+	"any" | "diploma" | "undergraduate" | "postgraduate" | "doctoral";
 export type Funding = "Government" | "Private";
 
 const subjects = [
@@ -120,6 +121,7 @@ type Opportunity = {
 	funding: Funding;
 	levels: readonly Exclude<StudyLevel, "any">[];
 	subjects?: readonly Subject[];
+	diplomaSubjects?: readonly Subject[];
 	courseQueries?: readonly string[];
 	prioritySubject?: Subject;
 	courseFit: string;
@@ -291,6 +293,45 @@ const opportunities: readonly Opportunity[] = [
 		availabilityContext:
 			"This is the Round 2 fresh-submission window. Registration and document preparation may be available earlier.",
 	},
+	{
+		templateId: "verified-nec-merit-v1",
+		funding: "Government",
+		levels: ["diploma", "undergraduate", "postgraduate", "doctoral"],
+		courseFit:
+			"NEC lists recognized diploma, degree, postgraduate and research programs in India.",
+		requirements:
+			"Permanent residence in a North Eastern state is required. Check the course, marks, income and other funding rules.",
+		availabilityContext:
+			"The reviewed NSP listing shows renewal dates. Confirm a fresh application window with NEC or NSP.",
+	},
+	{
+		templateId: "verified-mahadbt-dte-ebc-v1",
+		funding: "Government",
+		levels: ["diploma", "undergraduate", "postgraduate"],
+		subjects: ["Engineering", "Computer science"],
+		courseFit:
+			"The DTE scheme covers eligible technical diploma, degree and postgraduate courses.",
+		requirements:
+			"Check Maharashtra domicile, CAP admission, income and whether your course and institution are listed by DTE.",
+		availabilityContext:
+			"Check the 2026–27 cycle on MahaDBT 2.0 for your route’s current window.",
+	},
+	{
+		templateId: "verified-tata-pankh-v1",
+		funding: "Private",
+		levels: ["diploma", "undergraduate"],
+		subjects: [
+			"Arts and education",
+			"Business and commerce",
+			"Life sciences",
+			"Science",
+		],
+		diplomaSubjects: ["Engineering", "Computer science"],
+		courseFit:
+			"The provider lists general graduation, polytechnic, diploma and ITI study.",
+		requirements:
+			"Confirm your specific course, recognized institution, previous marks, nationality and the parental income limit with the application partner.",
+	},
 ];
 
 function normalize(text: string) {
@@ -314,10 +355,10 @@ export function findScholarships(goal: string, preferred: StudyLevel = "any") {
 			}
 		}
 	}
-	const level: StudyLevel | "doctoral" =
+	const level: StudyLevel =
 		preferred !== "any"
 			? preferred
-			: /\b(phd|ph d|doctorate)\b/.test(query)
+			: /\b(phd|ph d|doctorate|doctoral)\b/.test(query)
 				? "doctoral"
 				: /\b(postgraduate|post graduate|masters|master|mba|mca|m sc|msc|mtech|m tech|llm|mcom)\b/.test(
 							query,
@@ -330,15 +371,17 @@ export function findScholarships(goal: string, preferred: StudyLevel = "any") {
 								)
 							? "undergraduate"
 							: "any";
-	const matches =
-		subject && level !== "doctoral"
-			? opportunities.filter(
-					(item) =>
-						(!item.subjects || item.subjects.includes(subject)) &&
-						(!item.courseQueries || item.courseQueries.some(has)) &&
-						(level === "any" || item.levels.includes(level)),
-				)
-			: [];
+	const matches = subject
+		? opportunities.filter(
+				(item) =>
+					(!item.subjects ||
+						item.subjects.includes(subject) ||
+						((level === "any" || level === "diploma") &&
+							item.diplomaSubjects?.includes(subject))) &&
+					(!item.courseQueries || item.courseQueries.some(has)) &&
+					(level === "any" || item.levels.includes(level)),
+			)
+		: [];
 	return { subject, level, matches };
 }
 
