@@ -1,0 +1,21 @@
+# Scholarship source updater
+
+GitHub Actions checks approved provider pages daily at 02:23 UTC (07:53 India time). The workflow also supports manual runs from the default branch. It checks 12 existing sources in [the fixed registry](../scripts/scholarship-sources.mjs).
+
+## What the updater proposes
+
+- The National Scholarship Portal checker matches known schemes to exact listing names and reads student deadlines separately from institute or verification deadlines. Degree and diploma entries must agree for a shared journey. Newly observed listings appear in the observation file for review.
+- The Sitaram Jindal Foundation FAQ can renew rolling-intake evidence when it still explicitly supports it.
+- Other pages and PDFs are monitored for content and application-link changes. Their rules, eligibility, and dates require a human review. Reviewers can use the provider links in the run summary or PR to check the differences.
+- Failed requests, inaccessible pages, duplicate rows and conflicting dates leave the reviewed data in place. Existing availability freshness rules still apply.
+
+The job proposes edits to [status evidence](../data/scholarship-status.json) and [source observations](../data/scholarship-source-observations.json) on an automation branch. It opens one review PR and does not overwrite an open review branch. Merging approved status changes updates the next build. To update a journey’s instructions or add a newly discovered scholarship, review its official source and create a versioned template separately.
+
+## Run and review
+
+- Run a read-only check locally with `node scripts/scholarship-updater.mjs`.
+- Run `npm test` for parser, deadline and failure cases.
+- Use the **Scholarship source updater** workflow to run a check manually after the workflow is on the default branch.
+- Review the run summary for unreachable sources. When a provider uses a portal shell or denies automation, confirm the information directly. Do not refresh the reviewed date from partial content.
+
+GitHub requires the repository’s **Allow GitHub Actions to create and approve pull requests** setting for the workflow to create review PRs. The workflow requests write access only in its proposal job. The job never approves or merges a PR.

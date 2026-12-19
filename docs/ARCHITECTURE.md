@@ -42,3 +42,5 @@ English catalog definitions have versioned IDs, jurisdiction, authority, officia
 Scholarship discovery recognizes English course aliases and study levels in the browser. It matches a reviewed index that maps each opportunity to a pinned journey. Filters narrow the result by funding type. Search text stays in browser state. A course match leaves the provider’s eligibility decision and application status open.
 
 Application status uses a separate reviewed snapshot with source links, local calendar dates or a rolling-intake statement. Status compares dates in India time and expires unrefreshed open or upcoming claims after 14 days. The open-only filter excludes closed and unconfirmed windows.
+
+The GitHub Actions updater retrieves public sources from a fixed registry. It proposes reviewed status JSON updates for exact NSP listings and confirmed rolling intake. It separately records observed changes to source fingerprints and scheme listings. No source change affects the student-facing catalog until its pull request is reviewed and merged.

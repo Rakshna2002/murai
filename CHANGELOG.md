@@ -1,5 +1,7 @@
 # Local preview
 
+Added scheduled scholarship source checks that propose reviewed status updates through a GitHub pull request.
+
 Expanded English discovery to ten scholarships across government and private providers. Added dated availability labels, status sources and an open-only filter.
 
 Added English scholarship discovery from a career or study goal, with government and private results, provider references, and a direct path to start a journey.

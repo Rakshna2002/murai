@@ -1,0 +1,83 @@
+name: Scholarship source updater
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/scholarship-updater.yml'
+      - 'scripts/scholarship-*.mjs'
+      - 'data/scholarship-*.json'
+      - 'server/official-intake.ts'
+      - 'src/scholarship-availability.ts'
+      - 'src/ScholarshipDiscovery.tsx'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+
+  propose:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: scholarship-source-review
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Check official sources
+        run: |
+          set -o pipefail
+          node scripts/scholarship-updater.mjs --write | tee "$RUNNER_TEMP/scholarship-review.md"
+      - name: Open a catalog review pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/scholarship-status.json data/scholarship-source-observations.json; then
+            echo "No catalog changes need review." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          pending="$(gh pr list --base "$BASE_BRANCH" --state open --limit 100 --json headRefName --jq 'map(select(.headRefName | startswith("automation/scholarship-review-"))) | length')"
+          if [[ "$pending" != "0" ]]; then
+            echo "An updater PR is already open. This run left it unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="automation/scholarship-review-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/scholarship-status.json data/scholarship-source-observations.json
+          git commit -m "data: propose scholarship source updates"
+          git push origin "$branch"
+          if ! gh pr create --base "$BASE_BRANCH" --head "$branch" --title "Review scholarship source changes" --body-file "$RUNNER_TEMP/scholarship-review.md"; then
+            echo "::error::Could not create the catalog review PR. Check repository Actions PR permissions."
+            exit 1
+          fi

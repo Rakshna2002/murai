@@ -1,0 +1,185 @@
+{
+	"csss": {
+		"sha256": "6f45193573e170b603e05d76ac671f8c0a2d299b4a46e8dc841cfab7761ac4eb"
+	},
+	"ffe": {
+		"sha256": "a0f93f8dfea3cb47268f37fe0e5cf95b0b9bc7099cc08669beb67899f0128091"
+	},
+	"hdfc": {
+		"sha256": "5088247a793320e1d48272079a9f655626a62ba531cd19df62d77b95f264534e"
+	},
+	"jindal": {
+		"sha256": "714b0d6578decb34a0b3ae38b714ae2f9bd60fb3511a0841a82fe3f11f0e4a7d",
+		"rolling": true
+	},
+	"kerala": {
+		"sha256": "712a55830b2a523267f6566c9f42cc93092dc19b1e83f63bb17aadafa8c5d529"
+	},
+	"nagaland": {
+		"sha256": "0643df8ae27973b8d70de9f99ec3873732c96fe3631d324dba04ce9153894cfc"
+	},
+	"nsp": {
+		"sha256": "46f8040706105d1cc7662d823ae054ced8ef5353f7fc13a6ba89b7d957f75d4d",
+		"schemes": {
+			"aicte pragati scholarship scheme for girl students technical degree": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"aicte pragati scholarship scheme for girl students technical diploma": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"aicte saksham scholarship scheme for specially abled student technical degree": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"aicte saksham scholarship scheme for specially abled student technical diploma": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"aicte swanath scholarship scheme technical degree": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"aicte swanath scholarship scheme technical diploma": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"central sector scholarship of top class education for sc students": {
+				"state": "closed",
+				"starts": "2026-06-01",
+				"ends": "2026-12-11"
+			},
+			"financial assistance for education to the wards of beedi cine iomc lsdm post matric": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"financial assistance for education to the wards of beedi cine iomc lsdm pre matric": {
+				"state": "closed",
+				"starts": "2026-06-01",
+				"ends": "2026-10-31"
+			},
+			"free coaching for scs obcs and beneficiaries of pm cares children scheme": {
+				"state": "open",
+				"starts": "2026-08-03",
+				"ends": "2026-12-31"
+			},
+			"icar junior research fellowships jrf and senior research fellowships srf": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"icar national talent scholarship nts pg": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"icar national talent scholarship nts ug": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"icar post graduate scholarship pgs": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"ishan uday special scholarship scheme for ner": {
+				"state": "open",
+				"starts": "2026-09-16",
+				"ends": "2026-12-31"
+			},
+			"national fellowship and scholarship for higher education of st students scholarship formally top class education for schedule tribe students": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"national means cum merit scholarship": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"national renewable energy fellowship scheme": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"national scholarship for post graduate studies": {
+				"state": "open",
+				"starts": "2026-09-16",
+				"ends": "2026-12-31"
+			},
+			"pm usp central sector scheme of scholarship for college and university students csss": {
+				"state": "open",
+				"starts": "2026-06-02",
+				"ends": "2026-12-31"
+			},
+			"pm usp special scholarship scheme for jammu kashmir and ladakh": {
+				"state": "open",
+				"starts": "2026-10-22",
+				"ends": "2026-12-31"
+			},
+			"pm yasasvi central sector scheme of top class education in college for obc ebc and dnt students": {
+				"state": "closed",
+				"starts": "2026-06-01",
+				"ends": "2026-12-11"
+			},
+			"pm yasasvi central sector scheme of top class education in schools for obc ebc and dnt students": {
+				"state": "open",
+				"starts": "2026-10-22",
+				"ends": "2026-12-31"
+			},
+			"post matric scholarship for students with disabilities": {
+				"state": "open",
+				"starts": "2026-07-25",
+				"ends": "2026-12-31"
+			},
+			"pre matric scholarship for students with disabilities": {
+				"state": "closed",
+				"starts": "2026-07-25",
+				"ends": "2026-10-31"
+			},
+			"prime minister s scholarship scheme for central armed police forces and assam rifles": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"prime minister s scholarship scheme for ministry of railways": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"prime minister s scholarship scheme for wards of states uts police personnel martyred during terror naxal attacks": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"scholarship for top class education for students with disabilities": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			},
+			"stipend scheme for under graduate and post graduate studies in indian statistical institute kolkata": {
+				"state": "open",
+				"starts": "2026-06-01",
+				"ends": "2026-12-31"
+			}
+		}
+	},
+	"reliance": {
+		"sha256": "6fe3d48b50516d418685e8bee82ae15858ededcd4c75cdcc05e6f1942cb593ab"
+	},
+	"swanath": {
+		"sha256": "97388939821559fe7bbb3f24d6620e36be8afefafc4383a361aaa3e5e1a68613"
+	},
+	"ugc": {
+		"sha256": "50098cccc7ff1c85129b2911a00d38b5a812b526adb0c49ef3cda47c18dbe0a5"
+	}
+}

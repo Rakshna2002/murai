@@ -102,7 +102,21 @@ export function isPublicIPv4(address: string) {
 export function getOfficial(value: string, signal: AbortSignal) {
 	const approved = findOfficialSource(value);
 	if (!approved) throw Error("Unsupported official source");
+	return fetchOfficialSnapshot(approved, signal);
+}
+
+export function fetchOfficialSnapshot(
+	approved: { url: string; kind: "html" | "pdf" },
+	signal: AbortSignal,
+) {
 	const target = new URL(approved.url);
+	if (
+		target.protocol !== "https:" ||
+		target.username ||
+		target.password ||
+		target.port
+	)
+		throw Error("Expected a public HTTPS source");
 	const limit = approved.kind === "pdf" ? maxPdf : maxHtml;
 	return new Promise<{ body: Buffer; hash: string; kind: "html" | "pdf" }>(
 		(resolve, reject) => {
