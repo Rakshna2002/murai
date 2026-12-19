@@ -1,0 +1,58 @@
+export const sources = {
+	nsp: { kind: "html", url: "https://scholarships.gov.in/All-Scholarships" },
+	csss: {
+		kind: "pdf",
+		url: "https://scholarships.gov.in/public/schemeGuidelines/FAQ_DOHE_CSSS.pdf",
+	},
+	swanath: {
+		kind: "pdf",
+		url: "https://dte.nagaland.gov.in/wp-content/uploads/2026/10/Swanath-Scheme.pdf",
+	},
+	nagaland: {
+		kind: "html",
+		url: "https://scholarship.nagaland.gov.in/how-to-apply",
+	},
+	odisha: {
+		kind: "html",
+		url: "https://scholarship.odisha.gov.in/website/how-to-apply",
+	},
+	kerala: {
+		kind: "html",
+		url: "https://egrantz.kerala.gov.in/Registration/get_allfaqs",
+	},
+	ugc: {
+		kind: "html",
+		url: "https://www.ugc.gov.in/Scholarships/stu_Scholarship6",
+	},
+	hdfc: { kind: "html", url: "https://www.parivartanecss.com/" },
+	jindal: {
+		kind: "html",
+		url: "https://app.sitaramjindalfoundation.org/Student/FAQ",
+	},
+	ffe: { kind: "html", url: "https://ffe.org/ffe-wsp-scholarship-program/" },
+	reliance: {
+		kind: "html",
+		url: "https://www.reliancefoundation.org/media/media-release/Reliance_Foundation_Scholarships_2026-27",
+	},
+	reliancepg: {
+		kind: "html",
+		url: "https://scholarships.reliancefoundation.org/PG_Scholarship.aspx",
+	},
+};
+
+const technicalTitles = (name) =>
+	["degree", "diploma"].map((level) => `aicte ${name} technical ${level}`);
+
+export const nspTitles = {
+	"verified-csss-v1": [
+		"pm usp central sector scheme of scholarship for college and university students csss",
+	],
+	"verified-swanath-v1": technicalTitles("swanath scholarship scheme"),
+	"verified-pragati-v1": technicalTitles(
+		"pragati scholarship scheme for girl students",
+	),
+	"verified-saksham-v1": technicalTitles(
+		"saksham scholarship scheme for specially abled student",
+	),
+	"verified-ugc-pg-v1": ["national scholarship for post graduate studies"],
+};

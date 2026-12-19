@@ -1,0 +1,48 @@
+{
+	"verified-csss-v1": {
+		"kind": "window",
+		"starts": "2026-06-02",
+		"ends": "2026-12-31",
+		"url": "https://scholarships.gov.in/All-Scholarships",
+		"reviewedOn": "2026-12-19"
+	},
+	"verified-swanath-v1": {
+		"kind": "window",
+		"starts": "2026-06-01",
+		"ends": "2026-12-31",
+		"url": "https://scholarships.gov.in/All-Scholarships",
+		"reviewedOn": "2026-12-19"
+	},
+	"verified-pragati-v1": {
+		"kind": "window",
+		"starts": "2026-06-01",
+		"ends": "2026-12-31",
+		"url": "https://scholarships.gov.in/All-Scholarships",
+		"reviewedOn": "2026-12-19"
+	},
+	"verified-saksham-v1": {
+		"kind": "window",
+		"starts": "2026-06-01",
+		"ends": "2026-12-31",
+		"url": "https://scholarships.gov.in/All-Scholarships",
+		"reviewedOn": "2026-12-19"
+	},
+	"verified-ugc-pg-v1": {
+		"kind": "window",
+		"starts": "2026-09-16",
+		"ends": "2026-12-31",
+		"url": "https://scholarships.gov.in/All-Scholarships",
+		"reviewedOn": "2026-12-19"
+	},
+	"verified-hdfc-ecss-v1": {
+		"kind": "deadline",
+		"ends": "2026-12-15",
+		"url": "https://www.parivartanecss.com/",
+		"reviewedOn": "2026-12-19"
+	},
+	"verified-jindal-v1": {
+		"kind": "rolling",
+		"url": "https://app.sitaramjindalfoundation.org/Student/FAQ",
+		"reviewedOn": "2026-12-19"
+	}
+}

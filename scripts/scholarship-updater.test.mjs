@@ -1,0 +1,114 @@
+import { expect, test } from "vitest";
+import { monitor, readNspListings } from "./scholarship-updater.mjs";
+
+const row = (title, ends, starts = "01-06-2026") =>
+	`<div><h6>${title}</h6><span>Scheme Open from : ${starts}</span><span>Student Application Open till : ${ends}</span><span>Institute Verification Open till: 15-02-2027</span></div>`;
+const csss =
+	"PM-USP – Central Sector Scheme Of Scholarship For College And University Students (CSSS) (Merit Based Scheme)";
+const saksham = (level) =>
+	`AICTE - Saksham Scholarship Scheme For Specially Abled Student (Technical ${level}) (Welfare Based Scheme)`;
+const old = {
+	kind: "window",
+	starts: "2026-06-01",
+	ends: "2026-12-31",
+	url: "https://scholarships.gov.in/All-Scholarships",
+	reviewedOn: "2026-12-19",
+};
+const checked = "2026-12-26";
+const only = (html) => (id) => {
+	if (id !== "nsp") throw Error("Provider unavailable");
+	return Buffer.from(html);
+};
+
+test("parses actual student periods separately from institution deadlines and rejects invalid dates", () => {
+	const listings = readNspListings(
+		row(csss, "31-12-2026") + row("Invalid entry", "31-02-2027"),
+	);
+	expect(
+		listings[
+			"pm usp central sector scheme of scholarship for college and university students csss"
+		],
+	).toEqual({ state: "open", starts: "2026-06-01", ends: "2026-12-31" });
+	expect(listings["invalid entry"]).toEqual({ state: "unconfirmed" });
+});
+test("proposes an exact title change, records new entries and gives stable results for identical observations", async () => {
+	const input = {
+		observations: {},
+		status: { "verified-csss-v1": old },
+		today: checked,
+		retrieve: only(
+			row(csss, "15-01-2027") + row("New scholarship", "08-01-2027"),
+		),
+	};
+	const result = await monitor(input);
+	expect(result.status["verified-csss-v1"]).toEqual({
+		...old,
+		ends: "2027-01-15",
+		reviewedOn: checked,
+	});
+	expect(result.changes[0].added).toBe(2);
+	expect(Object.keys(result.status)).toEqual(["verified-csss-v1"]);
+	const retry = await monitor({
+		...input,
+		observations: result.observations,
+		status: result.status,
+	});
+	expect(retry.changes).toEqual([]);
+	expect(retry.status).toEqual(result.status);
+});
+test("keeps old dates on failures, duplicate rows and conflicting degree and diploma windows", async () => {
+	const html =
+		row(csss, "15-01-2027") +
+		row(csss, "15-01-2027") +
+		row(saksham("Degree"), "15-01-2027") +
+		row(saksham("Diploma"), "31-12-2026");
+	const status = {
+		"verified-csss-v1": old,
+		"verified-saksham-v1": old,
+		"verified-jindal-v1": {
+			kind: "rolling",
+			url: "https://app.sitaramjindalfoundation.org/Student/FAQ",
+			reviewedOn: "2026-12-19",
+		},
+	};
+	const result = await monitor({
+		observations: { jindal: { sha256: "previous" } },
+		status,
+		today: checked,
+		retrieve: only(html),
+	});
+	expect(result.status).toEqual(status);
+	expect(result.reviewNeeded).toContain("verified-saksham-v1");
+	expect(result.failures.map((item) => item.id)).toContain("jindal");
+	expect(result.observations.jindal).toEqual({ sha256: "previous" });
+});
+test("refreshes an explicitly rolling intake after one week but never on an unconfirmed source", async () => {
+	const jindal = "verified-jindal-v1";
+	const status = {
+		[jindal]: {
+			kind: "rolling",
+			url: "https://app.sitaramjindalfoundation.org/Student/FAQ",
+			reviewedOn: "2026-12-19",
+		},
+	};
+	const retrieve = async (id) => {
+		if (id !== "jindal") throw Error("Unavailable");
+		return Buffer.from(
+			"<main><p>There isn’t a fixed deadline, so you’re welcome to apply for the scholarship anytime throughout the academic year.</p><p>Read the foundation rules before submitting an application.</p></main>",
+		);
+	};
+	const input = { observations: {}, status, today: checked, retrieve };
+	const result = await monitor(input);
+	expect(result.status[jindal].reviewedOn).toBe(checked);
+	const shortRetry = await monitor({ ...input, today: "2026-12-20" });
+	expect(shortRetry.status).toEqual(status);
+	const uncertain = await monitor({
+		...input,
+		retrieve: async () =>
+			Buffer.from(
+				"<body>Contact the foundation to confirm its current deadline and eligibility rules. Read the requirements carefully before opening the application.</body>",
+			),
+	});
+	expect(uncertain.reviewNeeded).toContain(jindal);
+	expect(uncertain.status).toEqual(status);
+});

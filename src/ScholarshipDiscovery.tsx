@@ -4,7 +4,6 @@ import type { Journey } from "./engine";
 import {
 	applicationStatus,
 	formatCalendarDay,
-	statusReviewedOn,
 } from "./scholarship-availability";
 import {
 	findScholarships,
@@ -171,7 +170,7 @@ export function ScholarshipDiscovery({
 									<p>{scholarshipFit(entry, result.subject, result.level)}</p>
 									<p>{entry.requirements}</p>
 									<p>Source checked {sourcesReviewedOn}.</p>
-									{status.url && (
+									{status.url && status.reviewedOn && (
 										<a
 											className="source"
 											href={status.url}
@@ -179,7 +178,7 @@ export function ScholarshipDiscovery({
 											rel="noreferrer"
 										>
 											Application status source · checked{" "}
-											{formatCalendarDay(statusReviewedOn)}{" "}
+											{formatCalendarDay(status.reviewedOn)}{" "}
 											<ExternalLink size={16} />
 										</a>
 									)}
