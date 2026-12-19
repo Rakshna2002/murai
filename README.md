@@ -9,6 +9,8 @@ Use Node 24 and npm. Run npm ci, npm run release, then open Murai.html in Edge. 
 ## Try it
 Choose **Find scholarships** and type an English goal such as “I want to study BSc Nursing.” Search compares the course and study level with Murai’s reviewed government and private listings. Check the provider’s current criteria and intake dates, then start or resume the matching application journey.
 
+Use **Open applications only** to find opportunities with a current published window or a provider-confirmed rolling intake. Search covers ten reviewed opportunities. Statuses use dated [source checks](docs/VERIFIED_JOURNEYS.md) and prompt for confirmation when availability is unclear.
+
 To start a source-checked guide, choose **New journey → Browse verified journeys**. The English catalog covers PM-USP CSSS, AICTE Swanath, Nagaland’s Common Scholarship Portal, Odisha’s State Scholarship Portal, and Kerala e-grantz. Each guide links to the official source and shows when it was checked. Use the portal for current dates and eligibility.
 
 1. The archived PM-USP practice journey begins with two example steps complete. Open Guest and choose device saving if you want progress after reload.

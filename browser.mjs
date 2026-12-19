@@ -160,6 +160,7 @@ try {
 	const guides = await browser.newPage({
 		viewport: { width: 390, height: 844 },
 	});
+	await guides.clock.setFixedTime(new Date("2026-12-19T09:00:00Z"));
 	await guides.goto("http://127.0.0.1:4188");
 	const guideButton = (name) =>
 		guides.getByRole("button", { name, exact: true }).click();
@@ -231,6 +232,12 @@ try {
 		.fill("I want to study B.Sc. Nursing");
 	await guideButton("Search scholarships");
 	await guides.getByText("3 matches for Nursing · undergraduate.").waitFor();
+	await guides.getByLabel("Open applications only").check();
+	await guides.getByText("1 match for Nursing · undergraduate.").waitFor();
+	await guides
+		.getByText(/published student application deadline is 31 December 2026/)
+		.waitFor();
+	await guides.getByLabel("Open applications only").uncheck();
 	await guides
 		.getByRole("heading", { name: "PM-USP CSSS · Fresh application" })
 		.waitFor();
@@ -258,6 +265,26 @@ try {
 	await guides.reload();
 	await guides
 		.getByRole("heading", { name: "Prepare your evidence privately" })
+		.waitFor();
+	await guideButton("Find scholarships");
+	await guides.getByLabel("Career or program").fill("MBBS");
+	await guideButton("Search scholarships");
+	const jindal = guides
+		.getByRole("article")
+		.filter({ hasText: "Sitaram Jindal Foundation Scholarship" });
+	await jindal.getByText("Open year-round", { exact: true }).waitFor();
+	const ffe = guides
+		.getByRole("article")
+		.filter({ hasText: "WSP–Foundation For Excellence Scholarship" });
+	await ffe.getByText("Confirm with provider", { exact: true }).waitFor();
+	await guides.getByLabel("Funding type").selectOption("Private");
+	await guides.getByLabel("Open applications only").check();
+	await guides.getByText("1 match for Medicine · undergraduate.").waitFor();
+	await guideButton("Start Sitaram Jindal Foundation Scholarship");
+	await guides
+		.getByRole("heading", {
+			name: "Check the Foundation’s course and year rules",
+		})
 		.waitFor();
 	console.log(
 		"Scholarship discovery, funding filter, source link and saved journey passed",

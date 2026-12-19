@@ -40,3 +40,5 @@ The local Vite server supports two exact official URLs. It strips markup from HT
 English catalog definitions have versioned IDs, jurisdiction, authority, official reference links and a recorded source fingerprint. Starting from the catalog creates a deterministic journey. The library verifies saved catalog steps against the pinned definition. Preserve older definitions when introducing new source revisions so saved journeys can still resume.
 
 Scholarship discovery recognizes English course aliases and study levels in the browser. It matches a reviewed index that maps each opportunity to a pinned journey. Filters narrow the result by funding type. Search text stays in browser state. A course match leaves the provider’s eligibility decision and application status open.
+
+Application status uses a separate reviewed snapshot with source links, local calendar dates or a rolling-intake statement. Status compares dates in India time and expires unrefreshed open or upcoming claims after 14 days. The open-only filter excludes closed and unconfirmed windows.

@@ -1,5 +1,7 @@
 # Local preview
 
+Expanded English discovery to ten scholarships across government and private providers. Added dated availability labels, status sources and an open-only filter.
+
 Added English scholarship discovery from a career or study goal, with government and private results, provider references, and a direct path to start a journey.
 
 Added five source-checked English journeys for central scholarship schemes and state portals in Nagaland, Odisha and Kerala.

@@ -38,4 +38,10 @@ Node 24, Windows, headless Edge. Synthetic inputs only.
 
 - All 18 unit tests passed. Added coverage for nursing aliases, technical diploma matching, explicit level changes, unsupported goals and valid journey IDs.
 - Edge tested nursing results from both funding types, the private filter, the dated ECSS notice, and starting and resuming the HDFC journey. Axe found no violations in that results view. The release build and existing guest, PDF, OCR and standalone checks passed.
-- Search covers four reviewed opportunities. Ranking and relevance on a wider catalog and real learner queries remain to be evaluated.
+- The first search release covered four reviewed opportunities. Ranking and relevance on a wider catalog and real learner queries remain to be evaluated.
+
+## Expanded scholarship availability
+
+- All 20 unit tests passed. The rules were checked at the India-time deadline boundary and when rolling-intake evidence becomes stale.
+- Edge verified the open-only filter on nursing and medicine queries. It recognized the listed ECSS closure, excluded the unconfirmed WSP–FFE window from open results, and started the Sitaram Jindal journey. The existing application and standalone checks passed.
+- Application availability is based on [provider snapshots](VERIFIED_JOURNEYS.md) collected on 19 December 2026.

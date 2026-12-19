@@ -15,6 +15,20 @@ const subjects = [
 			"information technology",
 			"data science",
 			"coding",
+			"artificial intelligence",
+			"machine learning",
+		],
+	},
+	{
+		name: "Life sciences",
+		aliases: [
+			"life science",
+			"life sciences",
+			"biotechnology",
+			"microbiology",
+			"biochemistry",
+			"botany",
+			"zoology",
 		],
 	},
 	{
@@ -42,7 +56,7 @@ const subjects = [
 			"healthcare",
 		],
 	},
-	{ name: "Law", aliases: ["law", "lawyer", "llb", "llm"] },
+	{ name: "Law", aliases: ["law", "lawyer", "llb", "llm", "ballb"] },
 	{ name: "Architecture", aliases: ["architecture", "architect", "b arch"] },
 	{
 		name: "Business and commerce",
@@ -95,10 +109,10 @@ type Opportunity = {
 	funding: Funding;
 	levels: readonly Exclude<StudyLevel, "any">[];
 	subjects?: readonly Subject[];
+	courseQueries?: readonly string[];
 	prioritySubject?: Subject;
 	courseFit: string;
 	requirements: string;
-	cycle: string;
 };
 const opportunities: readonly Opportunity[] = [
 	{
@@ -109,7 +123,6 @@ const opportunities: readonly Opportunity[] = [
 			"The fresh route covers eligible regular degree study at recognized institutions.",
 		requirements:
 			"Check the Class 12 merit and income criteria, course and institution rules, and restrictions on other scholarships.",
-		cycle: "Check the current CSSS listing on the National Scholarship Portal.",
 	},
 	{
 		templateId: "verified-swanath-v1",
@@ -120,8 +133,6 @@ const opportunities: readonly Opportunity[] = [
 			"Swanath lists technical diploma and degree routes through AICTE-approved institutions and courses.",
 		requirements:
 			"Check the specified applicant categories, income criteria and restrictions on other funding.",
-		cycle:
-			"Check the current AICTE listing on the National Scholarship Portal.",
 	},
 	{
 		templateId: "verified-hdfc-ecss-v1",
@@ -131,8 +142,6 @@ const opportunities: readonly Opportunity[] = [
 		courseFit: "ECSS lists diploma and general or professional degree routes.",
 		requirements:
 			"Check the marks, income, institution and course requirements for your level. Diploma applicants should check the Class 12 condition.",
-		cycle:
-			"The listed 2026–27 application deadline was 15 December 2026. Check the provider for any update or the next cycle.",
 	},
 	{
 		templateId: "verified-reliance-ug-v1",
@@ -142,8 +151,99 @@ const opportunities: readonly Opportunity[] = [
 			"The undergraduate program accepts applications across subject streams.",
 		requirements:
 			"Check whether you meet the first-year, full-time degree, income and other provider criteria.",
-		cycle:
-			"Check the foundation’s scholarship portal for application availability.",
+	},
+	{
+		templateId: "verified-pragati-v1",
+		funding: "Government",
+		levels: ["diploma", "undergraduate"],
+		subjects: ["Engineering", "Computer science"],
+		courseFit:
+			"AICTE lists separate Pragati routes for technical degrees and diplomas.",
+		requirements:
+			"Check the requirements for girl students, your institution and the applicable entry route.",
+	},
+	{
+		templateId: "verified-saksham-v1",
+		funding: "Government",
+		levels: ["diploma", "undergraduate"],
+		subjects: ["Engineering", "Computer science"],
+		courseFit:
+			"AICTE lists separate Saksham routes for technical degrees and diplomas.",
+		requirements:
+			"Check disability documentation and the approved course, institution and other criteria.",
+	},
+	{
+		templateId: "verified-ugc-pg-v1",
+		funding: "Government",
+		levels: ["postgraduate"],
+		courseFit:
+			"UGC covers recognized postgraduate degrees in eligible institutions.",
+		requirements:
+			"Check first-year, full-time study, the eligible degree specification and age criteria.",
+	},
+	{
+		templateId: "verified-jindal-v1",
+		funding: "Private",
+		levels: ["diploma", "undergraduate", "postgraduate"],
+		subjects: [
+			"Engineering",
+			"Computer science",
+			"Medicine",
+			"Business and commerce",
+			"Science",
+			"Life sciences",
+			"Arts and education",
+		],
+		courseFit:
+			"The Foundation lists general, medical and engineering courses across several study levels.",
+		requirements:
+			"Check the course, institution, year of study, marks and income rules. The FAQ excludes final-year applicants.",
+	},
+	{
+		templateId: "verified-ffe-wsp-v1",
+		funding: "Private",
+		levels: ["undergraduate"],
+		subjects: ["Engineering", "Computer science", "Medicine", "Law"],
+		courseQueries: [
+			"engineering",
+			"btech",
+			"b tech",
+			"mbbs",
+			"ballb",
+			"ba llb",
+			"integrated law",
+		],
+		courseFit:
+			"WSP–FFE covers specified first-year engineering, MBBS and integrated law degrees.",
+		requirements:
+			"Check the institution, entrance rank, course and income conditions on the program page.",
+	},
+	{
+		templateId: "verified-reliance-pg-v1",
+		funding: "Private",
+		levels: ["postgraduate"],
+		subjects: ["Computer science", "Engineering", "Science", "Life sciences"],
+		courseQueries: [
+			"computer science",
+			"artificial intelligence",
+			"machine learning",
+			"mathematics",
+			"electrical",
+			"electronics",
+			"mechanical",
+			"chemical",
+			"renewable energy",
+			"material science",
+			"life science",
+			"life sciences",
+			"biotechnology",
+			"microbiology",
+			"biochemistry",
+		],
+		courseFit:
+			"Reliance lists selected postgraduate fields in technology, engineering and life sciences.",
+		requirements:
+			"Check the exact degree list and the first-year, full-time and academic conditions.",
 	},
 ];
 
@@ -175,11 +275,11 @@ export function findScholarships(goal: string, preferred: StudyLevel = "any") {
 				? "doctoral"
 				: /\b(postgraduate|post graduate|masters|master|mba|mca|m sc|msc|mtech|m tech|llm|mcom)\b/.test(
 							query,
-						)
+						) && !/\bintegrated\b/.test(query)
 					? "postgraduate"
 					: /\b(diploma|gnm|anm|polytechnic)\b/.test(query)
 						? "diploma"
-						: /\b(undergraduate|bachelor|bachelors|degree|btech|b tech|bsc|b sc|llb|mbbs|bca|bba|bcom|b com|b ed)\b/.test(
+						: /\b(undergraduate|bachelor|bachelors|degree|btech|b tech|bsc|b sc|llb|ballb|mbbs|bca|bba|bcom|b com|b ed)\b|\bintegrated (mtech|m tech)\b/.test(
 									query,
 								)
 							? "undergraduate"
@@ -189,6 +289,7 @@ export function findScholarships(goal: string, preferred: StudyLevel = "any") {
 			? opportunities.filter(
 					(item) =>
 						(!item.subjects || item.subjects.includes(subject)) &&
+						(!item.courseQueries || item.courseQueries.some(has)) &&
 						(level === "any" || item.levels.includes(level)),
 				)
 			: [];

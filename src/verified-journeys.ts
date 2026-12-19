@@ -1,3 +1,5 @@
+import { additionalScholarshipTemplates } from "./additional-scholarships";
+
 type VerifiedStep = {
 	title: string;
 	detail: string;
@@ -326,6 +328,7 @@ export const privateScholarshipTemplates: readonly VerifiedTemplate[] = [
 export function verifiedTemplate(id: string) {
 	return (
 		verifiedTemplates.find((template) => template.id === id) ??
-		privateScholarshipTemplates.find((template) => template.id === id)
+		privateScholarshipTemplates.find((template) => template.id === id) ??
+		additionalScholarshipTemplates.find((template) => template.id === id)
 	);
 }

@@ -2,6 +2,11 @@ import { useState } from "react";
 import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import type { Journey } from "./engine";
 import {
+	applicationStatus,
+	formatCalendarDay,
+	statusReviewedOn,
+} from "./scholarship-availability";
+import {
 	findScholarships,
 	scholarshipFit,
 	type Funding,
@@ -37,10 +42,19 @@ export function ScholarshipDiscovery({
 	const [goal, setGoal] = useState("");
 	const [level, setLevel] = useState<StudyLevel>("any");
 	const [funding, setFunding] = useState<Funding | "All">("All");
+	const [openOnly, setOpenOnly] = useState(false);
 	const [result, setResult] = useState<ReturnType<typeof findScholarships>>();
-	const matches = result?.matches.filter(
-		(entry) => funding === "All" || entry.funding === funding,
-	);
+	const matches = result?.matches
+		.map((entry) => ({ entry, status: applicationStatus(entry.templateId) }))
+		.filter(
+			({ entry, status }) =>
+				(funding === "All" || entry.funding === funding) &&
+				(!openOnly || status.key === "open"),
+		)
+		.sort(
+			(a, b) =>
+				Number(b.status.key === "open") - Number(a.status.key === "open"),
+		);
 	return (
 		<>
 			<p>
@@ -110,8 +124,16 @@ export function ScholarshipDiscovery({
 						<option>Government</option>
 						<option>Private</option>
 					</select>
+					<label className="task">
+						<input
+							type="checkbox"
+							checked={openOnly}
+							onChange={(event) => setOpenOnly(event.target.checked)}
+						/>
+						Open applications only
+					</label>
 					<p role="status">
-						{matches?.length ?? 0} matches
+						{matches?.length ?? 0} {matches?.length === 1 ? "match" : "matches"}
 						{result.subject ? ` for ${result.subject}` : ""}
 						{result.level !== "any" ? ` · ${levelLabels[result.level]}` : ""}.
 					</p>
@@ -123,11 +145,11 @@ export function ScholarshipDiscovery({
 					{result.subject && !matches?.length && (
 						<p>
 							No catalog matches for this search. Try a different study level or
-							funding type if it applies to you.
+							funding or availability filter if it applies to you.
 						</p>
 					)}
 					{result.subject &&
-						matches?.map((entry) => {
+						matches?.map(({ entry, status }) => {
 							const template = verifiedTemplate(entry.templateId);
 							if (!template || !result.subject) return null;
 							const saved = journeys.some(
@@ -137,10 +159,30 @@ export function ScholarshipDiscovery({
 								<article className="verified-card" key={template.id}>
 									<span className="eyebrow">{entry.funding}</span>
 									<h3>{template.name}</h3>
+									<p>
+										<strong
+											className="discovery-status"
+											data-status={status.key}
+										>
+											{status.label}
+										</strong>{" "}
+										{status.detail}
+									</p>
 									<p>{scholarshipFit(entry, result.subject, result.level)}</p>
 									<p>{entry.requirements}</p>
-									<p>{entry.cycle}</p>
 									<p>Source checked {sourcesReviewedOn}.</p>
+									{status.url && (
+										<a
+											className="source"
+											href={status.url}
+											target="_blank"
+											rel="noreferrer"
+										>
+											Application status source · checked{" "}
+											{formatCalendarDay(statusReviewedOn)}{" "}
+											<ExternalLink size={16} />
+										</a>
+									)}
 									<a
 										className="source"
 										href={template.sourceUrl}
