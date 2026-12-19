@@ -2,6 +2,17 @@ export type StudyLevel = "any" | "diploma" | "undergraduate" | "postgraduate";
 export type Funding = "Government" | "Private";
 
 const subjects = [
+	{
+		name: "Agriculture",
+		aliases: [
+			"agriculture",
+			"agricultural science",
+			"agricultural engineering",
+			"horticulture",
+			"forestry",
+			"agronomy",
+		],
+	},
 	{ name: "Nursing", aliases: ["nursing", "nurse", "gnm", "anm"] },
 	{
 		name: "Computer science",
@@ -113,6 +124,8 @@ type Opportunity = {
 	prioritySubject?: Subject;
 	courseFit: string;
 	requirements: string;
+	availabilityContext?: string;
+	windowPurpose?: "award-paperwork";
 };
 const opportunities: readonly Opportunity[] = [
 	{
@@ -244,6 +257,39 @@ const opportunities: readonly Opportunity[] = [
 			"Reliance lists selected postgraduate fields in technology, engineering and life sciences.",
 		requirements:
 			"Check the exact degree list and the first-year, full-time and academic conditions.",
+	},
+	{
+		templateId: "verified-icar-nts-ug-v1",
+		funding: "Government",
+		levels: ["undergraduate"],
+		subjects: ["Agriculture"],
+		courseFit:
+			"This scholarship covers eligible agriculture and allied undergraduate programs.",
+		requirements:
+			"Check admission through CUET (ICAR-UG), the ICAR All India Quota and the out-of-domicile university requirement.",
+		windowPurpose: "award-paperwork",
+		availabilityContext:
+			"This window is for NSP paperwork to release the award after an eligible admission.",
+	},
+	{
+		templateId: "verified-depwd-postmatric-v1",
+		funding: "Government",
+		levels: ["diploma", "undergraduate", "postgraduate"],
+		courseFit:
+			"The post-matric scheme covers eligible diploma, undergraduate and postgraduate study.",
+		requirements:
+			"Check the benchmark disability, UDID, income and other funding requirements with the provider.",
+	},
+	{
+		templateId: "verified-azim-premji-v1",
+		funding: "Private",
+		levels: ["diploma", "undergraduate"],
+		courseFit:
+			"The fresh route supports recognized first undergraduate degrees and diplomas.",
+		requirements:
+			"Check the rules for girl students, first-year full-time study and government-school attendance for Classes 10 and 12 in a listed state or union territory.",
+		availabilityContext:
+			"This is the Round 2 fresh-submission window. Registration and document preparation may be available earlier.",
 	},
 ];
 

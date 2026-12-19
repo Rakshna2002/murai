@@ -68,7 +68,8 @@ export function VerifiedSource({
 	return (
 		<div>
 			<p>
-				{template.authority} · {reference}. Source checked {sourcesReviewedOn}.
+				{template.authority} · {reference}. Source checked{" "}
+				{template.sourceReviewedOn ?? sourcesReviewedOn}.
 			</p>
 			<a
 				className="source"

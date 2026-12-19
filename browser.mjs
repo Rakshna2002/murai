@@ -160,7 +160,7 @@ try {
 	const guides = await browser.newPage({
 		viewport: { width: 390, height: 844 },
 	});
-	await guides.clock.setFixedTime(new Date("2026-12-19T09:00:00Z"));
+	await guides.clock.setFixedTime(new Date("2026-12-20T09:00:00Z"));
 	await guides.goto("http://127.0.0.1:4188");
 	const guideButton = (name) =>
 		guides.getByRole("button", { name, exact: true }).click();
@@ -231,11 +231,12 @@ try {
 		.getByLabel("Career or program")
 		.fill("I want to study B.Sc. Nursing");
 	await guideButton("Search scholarships");
-	await guides.getByText("3 matches for Nursing · undergraduate.").waitFor();
+	await guides.getByText("5 matches for Nursing · undergraduate.").waitFor();
 	await guides.getByLabel("Open applications only").check();
-	await guides.getByText("1 match for Nursing · undergraduate.").waitFor();
+	await guides.getByText("2 matches for Nursing · undergraduate.").waitFor();
 	await guides
 		.getByText(/published student application deadline is 31 December 2026/)
+		.first()
 		.waitFor();
 	await guides.getByLabel("Open applications only").uncheck();
 	await guides
@@ -247,7 +248,7 @@ try {
 		})
 		.waitFor();
 	await guides.getByLabel("Funding type").selectOption("Private");
-	await guides.getByText("2 matches for Nursing · undergraduate.").waitFor();
+	await guides.getByText("3 matches for Nursing · undergraduate.").waitFor();
 	await guides.getByText(/deadline was 15 December 2026/).waitFor();
 	await guides.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
 	assert.deepEqual(
@@ -285,6 +286,26 @@ try {
 		.getByRole("heading", {
 			name: "Check the Foundation’s course and year rules",
 		})
+		.waitFor();
+	await guideButton("Find scholarships");
+	await guides.getByLabel("Career or program").fill("BSc agriculture");
+	await guideButton("Search scholarships");
+	const azim = guides
+		.getByRole("article")
+		.filter({ hasText: "Azim Premji Scholarship" });
+	await azim.getByText("Upcoming", { exact: true }).waitFor();
+	await azim.getByText(/Round 2 fresh-submission window/).waitFor();
+	const icar = guides
+		.getByRole("article")
+		.filter({ hasText: "ICAR National Talent Scholarship" });
+	await icar.getByText(/paperwork to release the award/).waitFor();
+	await icar.getByText("Paperwork window open", { exact: true }).waitFor();
+	await guides.getByLabel("Open applications only").check();
+	await icar.waitFor({ state: "detached" });
+	await guides.getByLabel("Open applications only").uncheck();
+	await guideButton("Start ICAR National Talent Scholarship · Undergraduate");
+	await guides
+		.getByRole("heading", { name: "Check the ICAR admission route" })
 		.waitFor();
 	console.log(
 		"Scholarship discovery, funding filter, source link and saved journey passed",

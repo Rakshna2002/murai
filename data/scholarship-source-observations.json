@@ -2,11 +2,17 @@
 	"csss": {
 		"sha256": "6f45193573e170b603e05d76ac671f8c0a2d299b4a46e8dc841cfab7761ac4eb"
 	},
+	"depwd": {
+		"sha256": "c2aaf390ee895ee2ce826c37b6f5ae101014856b3bab6c4b76907c03dca40db9"
+	},
 	"ffe": {
 		"sha256": "a0f93f8dfea3cb47268f37fe0e5cf95b0b9bc7099cc08669beb67899f0128091"
 	},
 	"hdfc": {
 		"sha256": "5088247a793320e1d48272079a9f655626a62ba531cd19df62d77b95f264534e"
+	},
+	"icar": {
+		"sha256": "d20e7e39dc90cdbfdd856bff4f1d2b29ba91da78f28036d68f97d763698b50c9"
 	},
 	"jindal": {
 		"sha256": "714b0d6578decb34a0b3ae38b714ae2f9bd60fb3511a0841a82fe3f11f0e4a7d",
