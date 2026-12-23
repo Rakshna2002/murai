@@ -3,6 +3,12 @@ export const sources = {
 		kind: "pdf",
 		url: "https://scholarships.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
 		timeoutMs: 30_000,
+		fallback: {
+			kind: "pdf",
+			url: "https://uat.nsp.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
+			scope: "NSP alternate for the public NMMSS guideline PDF. It does not establish current dates.",
+			timeoutMs: 20_000,
+		},
 	},
 	tamilNaduSchool: {
 		kind: "html",
