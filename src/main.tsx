@@ -33,7 +33,13 @@ import {
 	Trophy,
 	UserRound,
 } from "lucide-react";
-import { copy, extras, scholarshipAlertText, steps } from "./content";
+import {
+	copy,
+	extras,
+	matchingText,
+	scholarshipAlertText,
+	steps,
+} from "./content";
 import {
 	Card,
 	Help,
@@ -56,6 +62,8 @@ import {
 	clear,
 	load,
 	loadScholarshipFollows,
+	loadScholarshipChecks,
+	changeScholarshipChecks,
 	save,
 	setScholarshipFollow,
 } from "./storage";
@@ -63,6 +71,13 @@ import { verifiedTemplate } from "./verified-journeys";
 import { ScholarshipDiscovery } from "./ScholarshipDiscovery";
 import { ScholarshipAlerts } from "./ScholarshipAlerts";
 import { currentFollowedScholarships } from "./scholarship-follows";
+import {
+	applyScholarshipCheckChange,
+	currentMatchingScholarships,
+	emptyScholarshipChecks,
+	type LocalScholarshipChecks,
+	type ScholarshipCheckChange,
+} from "./scholarship-eligibility";
 import { indiaCalendarDay } from "./scholarship-availability";
 import { accountAvailable } from "./account-config";
 
@@ -80,11 +95,19 @@ function App() {
 	const [savingFollow, setSavingFollow] = useState(false);
 	const [followError, setFollowError] = useState("");
 	const [alertDay, setAlertDay] = useState(indiaCalendarDay);
-	const hasFollows = Boolean(followed?.length);
+	const [eligibility, setEligibility] = useState<LocalScholarshipChecks>();
+	const [savingChecks, setSavingChecks] = useState(false);
+	const [checksError, setChecksError] = useState("");
+	const matchingEntries = currentMatchingScholarships(
+		eligibility ?? emptyScholarshipChecks,
+		alertDay,
+	);
+	const monitorsScholarships = Boolean(followed?.length || eligibility?.alerts);
 	const followedEntries = currentFollowedScholarships(followed ?? [], alertDay);
-	const openAlerts = followedEntries.filter(
-		({ status }) => status.key === "open",
-	).length;
+	const openAlerts =
+		followedEntries.filter(({ status }) => status.key === "open").length +
+		matchingEntries.filter(({ template }) => !followed?.includes(template.id))
+			.length;
 	const detail = useRef<HTMLElement>(null);
 	const j = list[0],
 		demo = j?.id === "sample",
@@ -132,9 +155,13 @@ function App() {
 			setFollowed([]);
 			setFollowError(scholarshipAlertText.readError);
 		});
+		void loadScholarshipChecks().then(setEligibility, () => {
+			setEligibility(emptyScholarshipChecks);
+			setChecksError(matchingText.readError);
+		});
 	}, []);
 	useEffect(() => {
-		if (!hasFollows) return;
+		if (!monitorsScholarships) return;
 		const refreshDay = () => setAlertDay(indiaCalendarDay());
 		refreshDay();
 		window.addEventListener("focus", refreshDay);
@@ -143,7 +170,27 @@ function App() {
 			window.removeEventListener("focus", refreshDay);
 			window.clearInterval(timer);
 		};
-	}, [hasFollows]);
+	}, [monitorsScholarships]);
+	async function changeChecks(change: ScholarshipCheckChange) {
+		if (!eligibility || savingChecks) return;
+		setSavingChecks(true);
+		setChecksError("");
+		setEligibility(applyScholarshipCheckChange(eligibility, change));
+		try {
+			setEligibility(await changeScholarshipChecks(change));
+		} catch {
+			setEligibility(eligibility);
+			setChecksError(matchingText.error);
+		} finally {
+			setSavingChecks(false);
+		}
+	}
+	const checks = {
+		value: eligibility ?? emptyScholarshipChecks,
+		busy: eligibility === undefined || savingChecks,
+		error: checksError,
+		change: changeChecks,
+	};
 	async function changeFollow(id: string, shouldFollow: boolean) {
 		setSavingFollow(true);
 		setFollowError("");
@@ -605,6 +652,7 @@ function App() {
 						<ScholarshipDiscovery
 							journeys={list}
 							follows={follows}
+							checks={checks}
 							choose={(item) =>
 								activate(
 									list.find((journey) => journey.id === item.id) ??
@@ -617,6 +665,8 @@ function App() {
 						<ScholarshipAlerts
 							entries={followedEntries}
 							follows={follows}
+							checks={checks}
+							matches={matchingEntries}
 							search={() => show("Find scholarships")}
 						/>
 					)}
@@ -737,7 +787,7 @@ function App() {
 							)}
 							<button
 								type="button"
-								disabled={follows.busy}
+								disabled={follows.busy || checks.busy}
 								onClick={async () => {
 									if (
 										confirm(
@@ -748,6 +798,8 @@ function App() {
 											await clear();
 											setFollowed([]);
 											setFollowError("");
+											setEligibility(emptyScholarshipChecks);
+											setChecksError("");
 											setMode("session");
 											replace([]);
 											warn("");

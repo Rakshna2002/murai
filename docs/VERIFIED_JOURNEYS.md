@@ -30,3 +30,17 @@ Status sources were reviewed on 19 December 2026. At that check, NSP listed stud
 Published dates apply to the listed cycle and are evaluated in India time. Murai displays a past deadline as **Listed window closed**. Open and upcoming claims expire after 14 days without a new source review. An unconfirmed window displays **Confirm with provider**. This catalog uses reviewed snapshots. Always check the linked portal before starting an application.
 
 The review checks the public instructions. Murai records a learner’s progress independently of the official portal. The catalog does not determine eligibility, submit applications or confirm awards. Independent reviewer sign-off remains open.
+## School discovery and return to study · 23 December 2026
+
+| Route | Evidence used | Application status |
+| --- | --- | --- |
+| HDFC Parivartan ECSS, Classes I–XII | [School component and 2026–27 provider deadline](https://www.parivartanecss.com/) | Published school deadline 15 December 2026, shown as closed |
+| NMMSS, Class VIII selection and Class IX fresh award | [Revised scheme guidelines](https://scholarships.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf) | Current state selection notices and a fresh NSP window need confirmation |
+| DEPwD post-matric, Classes XI–XII and higher study | [Department eligibility guide](https://depwd.gov.in/en/scholarship-post-matric/) and the existing reviewed NSP student window | Uses the existing status snapshot, which expires stale open claims |
+| Tamil Nadu BC, MBC and DNC school fee assistance | [School post-matric and school fee provisions](https://www.bcw.tn.gov.in/sub_page/8) | Confirm applicable fee provisions with the school |
+| Kerala e-grantz, Class XI onward | [Official post-matric FAQ](https://egrantz.kerala.gov.in/Registration/get_allfaqs) | Confirm each component’s dates and conditions |
+| Rajasthan SC post-matric, Classes XI–XII | [Group IV and eligibility](https://sje.rajasthan.gov.in/siteadmin/Uploads/202402081254549787.pdf#page=6) and [state orders](https://sje.rajasthan.gov.in/scholarship_portal.aspx/Default.aspx?PageID=3448) | State portal notices reviewed. A verified current student closing date is still needed |
+| Uttar Pradesh OBC pre-matric, Classes IX–X | [Hamirpur district guidance](https://hamirpur.nic.in/backward-welfare-department-2/) and [official portal directory](https://auraiya.nic.in/service/u-p-scholarship-fee-reimbursement-online-system/) | Confirm criteria and dates in the current state timetable. The state portal could not be opened during source review |
+| Returning learners | [NIOS admissions](https://sdmis.nios.ac.in/), [NIOS readmission and transfer FAQ](https://rcallahabad.nios.ac.in/faqs.html) and [UGC higher education credit framework](https://www.ugc.gov.in/pdfnews/0493222_Final-SOP_for_operationalization_of_NCrF_in_HEI.pdf#page=12) | Verify the learner’s institution or board route independently of funding |
+
+School and state journey steps use pinned template IDs and named provider sections. CSSS allocation examples use the dated 2025–26 FAQ and are labeled historical. Date and eligibility changes from sources need review before changing a live rule. Matching alerts currently evaluate only the reviewed DEPwD post-matric and school ECSS rule sets, with a fresh dated opening and all required answers.

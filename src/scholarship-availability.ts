@@ -32,6 +32,13 @@ export function formatCalendarDay(day: string) {
 	}).format(new Date(`${day}T00:00:00Z`));
 }
 
+export function openedRecently(templateId: string, today: string) {
+	const listing = evidence[templateId];
+	if (listing?.kind !== "window") return false;
+	const elapsed = Date.parse(today) - Date.parse(listing.starts);
+	return elapsed >= 0 && elapsed < 14 * 86400000;
+}
+
 export function applicationStatus(
 	templateId: string,
 	today = indiaCalendarDay(),

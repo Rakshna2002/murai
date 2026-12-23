@@ -1,7 +1,9 @@
 import { ExternalLink } from "lucide-react";
 import { useRef } from "react";
-import { scholarshipAlertText } from "./content";
+import { matchingText, scholarshipAlertText } from "./content";
 import type { currentFollowedScholarships } from "./scholarship-follows";
+import type { currentMatchingScholarships } from "./scholarship-eligibility";
+import type { ScholarshipCheckControls } from "./ScholarshipRequirements";
 
 export type ScholarshipFollowControls = {
 	ids: readonly string[];
@@ -14,10 +16,14 @@ export function ScholarshipAlerts({
 	entries,
 	follows,
 	search,
+	checks,
+	matches,
 }: {
 	entries: ReturnType<typeof currentFollowedScholarships>;
 	follows: ScholarshipFollowControls;
 	search: () => void;
+	checks: ScholarshipCheckControls;
+	matches: ReturnType<typeof currentMatchingScholarships>;
 }) {
 	const introduction = useRef<HTMLParagraphElement>(null);
 	return (
@@ -26,6 +32,51 @@ export function ScholarshipAlerts({
 				{scholarshipAlertText.privacy}
 			</p>
 			{follows.error && <p role="alert">{follows.error}</p>}
+			{checks.error && <p role="alert">{checks.error}</p>}
+			<label className="task">
+				<input
+					type="checkbox"
+					checked={checks.value.alerts}
+					disabled={checks.busy}
+					aria-describedby="matching-alert-privacy"
+					onChange={(event) =>
+						checks.change({ kind: "alerts", enabled: event.target.checked })
+					}
+				/>
+				{matchingText.alertOptIn}
+			</label>
+			<p id="matching-alert-privacy">{matchingText.alertHint}</p>
+			<button
+				type="button"
+				disabled={
+					checks.busy ||
+					(!checks.value.alerts && !Object.keys(checks.value.answers).length)
+				}
+				onClick={() => checks.change({ kind: "clear" })}
+			>
+				{matchingText.clear}
+			</button>
+			{checks.value.alerts && (
+				<>
+					<h3>New matches</h3>
+					{matches.length === 0 && <p>{matchingText.alertEmpty}</p>}
+					{matches.map(({ template, status }) => (
+						<article className="verified-card" key={template.id}>
+							<h4>{template.name}</h4>
+							<p>{status.detail}</p>
+							<a
+								className="source"
+								href={status.url ?? template.sourceUrl}
+								target="_blank"
+								rel="noreferrer"
+							>
+								Check application dates <ExternalLink size={16} />
+							</a>
+						</article>
+					))}
+				</>
+			)}
+			<h3>Followed scholarships</h3>
 			{entries.length === 0 ? (
 				<>
 					<p>

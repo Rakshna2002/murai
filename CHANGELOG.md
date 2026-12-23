@@ -1,5 +1,7 @@
 # Local preview
 
+Added school funding search by class and domicile and official return-to-study routes with funding search. Added optional, source-linked eligibility checks kept on the device and opt-in in-app alerts for newly opened matches alongside scholarship follows. The updater now watches official sources for the first school and returning learner routes.
+
 Added optional disability-funding priority, local scholarship follows, and in-app alerts for applications confirmed open by reviewed evidence.
 
 Added optional email-code sign-in and explicit transfer of verified journey progress between devices for configured Supabase web previews. Added revision checks, account progress erasure, and device restore previews.

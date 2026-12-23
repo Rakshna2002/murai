@@ -4,8 +4,16 @@ import {
 	canFollowScholarship,
 	normalizeScholarshipFollows,
 } from "./scholarship-follows";
+import {
+	applyScholarshipCheckChange,
+	emptyScholarshipChecks,
+	normalizeScholarshipChecks,
+	type LocalScholarshipChecks,
+	type ScholarshipCheckChange,
+} from "./scholarship-eligibility";
 const key = "murai-v1";
 const followedKey = "murai-scholarship-follows-v1";
+const checksKey = "murai-scholarship-checks-v1";
 export async function load() {
 	const data = await get(key);
 	return data === undefined ? null : library.parse(data);
@@ -14,7 +22,20 @@ export function save(list: Journey[]) {
 	return set(key, library.parse(list));
 }
 export function clear() {
-	return delMany([key, followedKey]);
+	return delMany([key, followedKey, checksKey]);
+}
+
+export async function loadScholarshipChecks() {
+	return normalizeScholarshipChecks(await get(checksKey));
+}
+
+export async function changeScholarshipChecks(change: ScholarshipCheckChange) {
+	let next: LocalScholarshipChecks = emptyScholarshipChecks;
+	await update<unknown>(checksKey, (saved) => {
+		next = applyScholarshipCheckChange(normalizeScholarshipChecks(saved), change);
+		return next;
+	});
+	return next;
 }
 
 export async function loadScholarshipFollows() {

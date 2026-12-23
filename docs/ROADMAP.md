@@ -18,6 +18,6 @@ Scholarship discovery is part of the English core. The search catalog has nine g
 
 Discovery validation now includes sample learner goals, keyboard search and recovery from filters that hide every match. Moderated sessions with students are pending. [Learner session guide](DISCOVERY_LEARNER_TEST.md)
 
-Discovery now has optional disability-funding priority and device-only follows. Test the alert and eligibility wording with learners before expanding to other preferences or delivery channels.
+Discovery now has school and return-to-study routes, with national sources and an initial school route in Tamil Nadu, Kerala, Rajasthan and Uttar Pradesh. Optional scheme checks and both alert types run on the device. Next, extend the state and union territory catalog, confirm dated student windows for state routes, add complete current-cycle checks for more funding match alerts and evaluate the wording with learners.
 
 The account phase has a configured-web preview of email-code sign-in, private progress copying and restore previews. A staging project, real delivery and isolation smoke tests, and self-serve account identity deletion remain open. [Account setup and verification](ACCOUNT_PROGRESS.md)

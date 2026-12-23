@@ -13,3 +13,7 @@ Saving is opt-in. It includes template answers about document applicability, per
 Where accounts are configured, requesting a code sends the supplied email address to the managed authentication provider. The account copy is created only after the learner selects **Save device progress to account**. It holds verified template IDs and completion counts. Closing or reloading the tab ends the preview sign-in. Device and account erasure are separate actions, and the preview account erasure clears progress. [Account progress preview](ACCOUNT_PROGRESS.md)
 
 Disability-related funding priority is a temporary search preference. Murai does not ask for a diagnosis or certification to use it. Following a scholarship saves its template ID in this browser. Anyone with access to the same browser profile can see follows. Unfollow an individual opportunity or use **Privacy & storage → Erase all data** to clear the list. Follows and priorities stay on this device.
+
+## Optional scholarship checks
+
+When a learner chooses to check a published condition, Murai saves the question’s scheme and version key and the yes/no answer in this browser’s IndexedDB. A skipped answer is removed. Murai does not ask for certificate numbers, exact income or medical details in these checks. The answers and alert settings stay outside account sync and AI requests. On a shared browser, use **Scholarship alerts → Clear saved eligibility answers** to clear the answers and turn off new-match alerts. **Privacy → Erase all data** also clears the local check record.

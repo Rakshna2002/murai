@@ -1,4 +1,10 @@
 {
+	"verified-ecss-school-v1": {
+		"kind": "deadline",
+		"ends": "2026-12-15",
+		"url": "https://www.parivartanecss.com/",
+		"reviewedOn": "2026-12-23"
+	},
 	"verified-csss-v1": {
 		"kind": "window",
 		"starts": "2026-06-02",
