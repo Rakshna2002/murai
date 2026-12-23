@@ -24,6 +24,7 @@ export const sources = {
 			scope:
 				"Official scheme directory only. Check the SJE notice index manually for orders and dates.",
 			expectedText: "SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE",
+			includeFormContent: true,
 		},
 	},
 	rajasthanRules: {
@@ -31,8 +32,8 @@ export const sources = {
 		url: "https://cms.tn.gov.in/cms_migrated/document/docfiles/postmatric_SC_guidelines.pdf",
 		fallback: {
 			kind: "pdf",
-			url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202112101717026729.pdf",
-			scope: "Rajasthan SJE copy of the national SC post-matric guidelines",
+			url: "https://cdnbbsr.s3waas.gov.in/s3229754d7799160502a143a72f6789927/uploads/2023/02/2023020192.pdf",
+			scope: "Government-hosted copy of the national SC post-matric guidelines",
 		},
 	},
 	uttarPradeshObc: {

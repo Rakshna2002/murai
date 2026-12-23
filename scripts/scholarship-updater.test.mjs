@@ -29,7 +29,7 @@ test("records a limited official alternate alongside the prior primary observati
 		if (key !== id || source.url !== alternateUrl)
 			throw Object.assign(Error("request ended"), { code: "ABORT_ERR" });
 		return Buffer.from(
-			"<main><h1>Rajasthan scholarship portal</h1><p>Government of Rajasthan official directory of state schemes and responsible departments.</p><p>SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE</p></main>",
+			"<main><form><h1>Rajasthan scholarship portal</h1><p>Government of Rajasthan official directory of state schemes and responsible departments.</p><p>SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE</p></form></main>",
 		);
 	};
 	const input = { observations: prior, status: {}, today: checked, retrieve };
