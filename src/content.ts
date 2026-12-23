@@ -104,3 +104,19 @@ export const accountText = {
 	writeError:
 		"The change could not be confirmed. Check the account copy before trying again.",
 };
+
+export const scholarshipAlertText = {
+	title: "Scholarship alerts",
+	priority: "Prioritize scholarships for students with disabilities",
+	priorityDescription:
+		"This changes the order for this search. Check the provider’s requirements to see if you qualify.",
+	priorityReason:
+		"Shown first because you prioritized disability-related funding.",
+	privacy:
+		"Follows are saved in this browser. Alerts appear here when reviewed dates show an application is open.",
+	empty:
+		"Follow a scholarship from your search results to see its application status here.",
+	loading: "Loading scholarship follows…",
+	readError: "Could not load scholarship follows on this device.",
+	saveError: "Could not update scholarship follows. Please try again.",
+};

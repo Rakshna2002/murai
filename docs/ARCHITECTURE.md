@@ -43,6 +43,8 @@ Scholarship discovery recognizes English course aliases and study levels in the 
 
 Application status uses a separate reviewed snapshot with source links, local calendar dates or a rolling-intake statement. Status compares dates in India time and expires unrefreshed open or upcoming claims after 14 days. The open-only filter excludes closed and unconfirmed windows.
 
+Disability-related funding priority reorders existing course matches through reviewed catalog metadata. The preference stays in search-session memory. Explicit follows store only verified template IDs in IndexedDB, separately from journey progress. In-app alerts derive the status from the current build’s reviewed evidence when Murai is open. Account progress transfer leaves follows on the device.
+
 The GitHub Actions updater retrieves public sources from a fixed registry. It proposes reviewed status JSON updates for exact NSP listings and confirmed rolling intake. It separately records observed changes to source fingerprints and scheme listings. No source change affects the student-facing catalog until its pull request is reviewed and merged.
 
 Configured account previews use the Supabase browser SDK over HTTPS with a publishable key and in-memory email-code sessions. Postgres grants owners read access through row-level security. A revision-checked function reads the owner from `auth.uid()` and atomically writes a bounded snapshot or clears its progress. The app projects verified template IDs and completed prefix lengths from the existing journey model. Restoration rebuilds and validates progress against pinned templates, leaves private device fields intact, and requires explicit confirmation.

@@ -364,8 +364,44 @@ try {
 	await guides
 		.getByRole("heading", { name: "North Eastern Council Merit Scholarship" })
 		.waitFor();
+	await guides.getByLabel("Study level").selectOption("any");
+	await validationGoal.fill("BSc Nursing");
+	await validationGoal.press("Enter");
+	await guides
+		.getByRole("checkbox", {
+			name: "Prioritize scholarships for students with disabilities",
+		})
+		.check();
+	const disabilityScholarship =
+		"Post-Matric Scholarship for Students with Disabilities";
+	assert.equal(
+		await guides.getByRole("article").first().getByRole("heading").innerText(),
+		disabilityScholarship,
+	);
+	await guides.getByText("6 matches for Nursing · undergraduate.").waitFor();
+	await guideButton(`Follow ${disabilityScholarship}`);
+	await guides
+		.getByRole("button", { name: `Unfollow ${disabilityScholarship}` })
+		.waitFor();
+	await guides.reload();
+	await guideButton("Scholarship alerts · 1 open");
+	await guides.getByRole("heading", { name: disabilityScholarship }).waitFor();
+	assert.equal(
+		await guides
+			.getByRole("link", { name: "Check application dates" })
+			.getAttribute("href"),
+		"https://scholarships.gov.in/All-Scholarships",
+	);
+	await guides.clock.setFixedTime(new Date("2027-01-01T09:00:00Z"));
+	await guides.reload();
+	await guideButton("Scholarship alerts");
+	await guides.getByText("Listed window closed", { exact: true }).waitFor();
+	await guideButton(`Unfollow ${disabilityScholarship}`);
+	await guides
+		.getByText(/Follow a scholarship from your search results/)
+		.waitFor();
 	console.log(
-		"Scholarship discovery, goal spelling, filter recovery, source link and saved journey passed",
+		"Scholarship discovery, disability priority, local follows and dated alerts passed",
 	);
 	await guides.close();
 	console.log(

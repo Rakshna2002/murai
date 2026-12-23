@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { ArrowRight, ExternalLink, Search } from "lucide-react";
 import type { Journey } from "./engine";
+import { scholarshipAlertText } from "./content";
+import type { ScholarshipFollowControls } from "./ScholarshipAlerts";
+import { canFollowScholarship } from "./scholarship-follows";
 import {
 	applicationStatus,
 	formatCalendarDay,
@@ -35,14 +38,17 @@ const levelLabels = {
 export function ScholarshipDiscovery({
 	journeys,
 	choose,
+	follows,
 }: {
 	journeys: Journey[];
 	choose: (template: VerifiedTemplate) => void;
+	follows: ScholarshipFollowControls;
 }) {
 	const [goal, setGoal] = useState("");
 	const [level, setLevel] = useState<StudyLevel>("any");
 	const [funding, setFunding] = useState<Funding | "All">("All");
 	const [openOnly, setOpenOnly] = useState(false);
+	const [disabilityFirst, setDisabilityFirst] = useState(false);
 	const [result, setResult] = useState<ReturnType<typeof findScholarships>>();
 	const fundingSelect = useRef<HTMLSelectElement>(null);
 	const filtersApplied = funding !== "All" || openOnly;
@@ -62,6 +68,10 @@ export function ScholarshipDiscovery({
 		)
 		.sort(
 			(a, b) =>
+				(disabilityFirst
+					? Number(!!b.entry.disabilityFunding) -
+						Number(!!a.entry.disabilityFunding)
+					: 0) ||
 				Number(b.status.key === "open") - Number(a.status.key === "open"),
 		);
 	return (
@@ -71,6 +81,7 @@ export function ScholarshipDiscovery({
 				a possible course fit. Check eligibility and application availability
 				with the provider. Your search stays in this browser.
 			</p>
+			{follows.error && <p role="alert">{follows.error}</p>}
 			<form
 				onSubmit={(event) => {
 					event.preventDefault();
@@ -144,6 +155,21 @@ export function ScholarshipDiscovery({
 						/>
 						Open applications only
 					</label>
+					<label className="task">
+						<input
+							type="checkbox"
+							checked={disabilityFirst}
+							onChange={(event) => setDisabilityFirst(event.target.checked)}
+							aria-describedby="disability-priority-description"
+						/>
+						{scholarshipAlertText.priority}
+					</label>
+					<p id="disability-priority-description">
+						{scholarshipAlertText.priorityDescription}
+					</p>
+					{matches?.some(({ entry }) =>
+						canFollowScholarship(entry.templateId),
+					) && <p>{scholarshipAlertText.privacy}</p>}
 					<p role="status">
 						{matches?.length ?? 0} {matches?.length === 1 ? "match" : "matches"}
 						{result.subject ? ` for ${result.subject}` : ""}
@@ -180,6 +206,7 @@ export function ScholarshipDiscovery({
 							const saved = journeys.some(
 								(journey) => journey.id === template.id,
 							);
+							const following = follows.ids.includes(template.id);
 							return (
 								<article className="verified-card" key={template.id}>
 									<span className="eyebrow">{entry.funding}</span>
@@ -195,6 +222,9 @@ export function ScholarshipDiscovery({
 									</p>
 									<p>{scholarshipFit(entry, result.subject, result.level)}</p>
 									<p>{entry.requirements}</p>
+									{disabilityFirst && entry.disabilityFunding && (
+										<p>{scholarshipAlertText.priorityReason}</p>
+									)}
 									{entry.availabilityContext && (
 										<p>{entry.availabilityContext}</p>
 									)}
@@ -231,6 +261,16 @@ export function ScholarshipDiscovery({
 										{saved ? "Resume" : "Start"} {template.name}{" "}
 										<ArrowRight size={16} />
 									</button>
+									{canFollowScholarship(template.id) && (
+										<button
+											type="button"
+											disabled={follows.busy}
+											aria-label={`${following ? "Unfollow" : "Follow"} ${template.name}`}
+											onClick={() => follows.change(template.id, !following)}
+										>
+											{following ? "Unfollow" : "Follow for alerts"}
+										</button>
+									)}
 								</article>
 							);
 						})}

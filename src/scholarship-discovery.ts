@@ -132,6 +132,7 @@ type Subject = (typeof subjects)[number]["name"];
 type Opportunity = {
 	templateId: string;
 	funding: Funding;
+	disabilityFunding?: true;
 	levels: readonly Exclude<StudyLevel, "any">[];
 	subjects?: readonly Subject[];
 	diplomaSubjects?: readonly Subject[];
@@ -193,6 +194,7 @@ const opportunities: readonly Opportunity[] = [
 	{
 		templateId: "verified-saksham-v1",
 		funding: "Government",
+		disabilityFunding: true,
 		levels: ["diploma", "undergraduate"],
 		subjects: ["Engineering", "Computer science"],
 		courseFit:
@@ -290,6 +292,7 @@ const opportunities: readonly Opportunity[] = [
 	{
 		templateId: "verified-depwd-postmatric-v1",
 		funding: "Government",
+		disabilityFunding: true,
 		levels: ["diploma", "undergraduate", "postgraduate"],
 		courseFit:
 			"The post-matric scheme covers eligible diploma, undergraduate and postgraduate study.",
@@ -347,6 +350,10 @@ const opportunities: readonly Opportunity[] = [
 			"Confirm your specific course, recognized institution, previous marks, nationality and the parental income limit with the application partner.",
 	},
 ];
+
+export function scholarshipOpportunity(id: string) {
+	return opportunities.find((entry) => entry.templateId === id);
+}
 
 function normalize(text: string) {
 	return text
