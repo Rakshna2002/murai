@@ -43,8 +43,13 @@ test("records a limited official alternate alongside the prior primary observati
 		id,
 		reason: "Request timed out",
 	});
-	expect(formatReviewReport(checked, {}, result)).toContain(
-		"Official scheme directory only",
+	const report = formatReviewReport(checked, {}, result);
+	expect(report).toContain("Sources reached: 1/");
+	expect(report).toContain("Sources with full evidence for this check: 0/");
+	expect(report).toContain("Sources with partial evidence: 1");
+	expect(report).toMatch(/rajasthanNotices.* · partial evidence/);
+	expect(report.split("### Manual checks")[1]).toContain(
+		"Check the SJE notice index manually for orders and dates.",
 	);
 	const repeat = await monitor({ ...input, observations: result.observations });
 	expect(repeat.changes).toEqual([]);

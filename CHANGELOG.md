@@ -1,5 +1,7 @@
 # Local preview
 
+The scholarship updater now counts partial source evidence separately and lists missing application notices for manual review.
+
 Added the Rajasthan SC higher-study route with its published student window and two Telangana pre-matric routes with separate school and eligibility checks.
 
 Improved monitoring for school scholarship sources with a longer NMMSS timeout, diagnostics, and official alternatives for Tamil Nadu and Rajasthan. Corrected the Rajasthan SC guideline citation.

@@ -1,6 +1,6 @@
 # Scholarship discovery learner test
 
-Use the English 16-scholarship build with students exploring different courses or study levels. Start in a fresh guest session on the participant’s usual device. Set aside about 15 minutes. Explain that Murai helps compare options and prepare steps, while providers decide eligibility. Ask the participant to narrate what they expect before they act. Use fictional profiles for the scripted tasks and skip any real application or upload.
+Use the current English guest pilot with learners exploring school or college funding or considering a return to study. Start in a fresh guest session on the participant’s usual device. Set aside 15 to 20 minutes. Explain that Murai helps compare options and prepare steps, while providers decide eligibility. Ask the participant to narrate what they expect before they act. Use fictional profiles for the scripted tasks and skip any real application or upload. Choose the tasks that fit the learner’s stage.
 
 ## Tasks to read aloud
 
@@ -8,6 +8,8 @@ Use the English 16-scholarship build with students exploring different courses o
 2. **Find a source and deadline.** Imagine you want to study nursing. Find one government and one private option. Pick a result and show me where you would check its current application dates and eligibility. Ask what “Confirm with provider” or “Listed window closed” means if either appears.
 3. **Recover from a narrow search.** Imagine you are planning to do doctoral research in physics. Try finding private funding in the catalog. If the list is empty, see what else the tool can show for the same goal.
 4. **Start and resume a journey.** Pick a possible match. Start its journey, find the first action and its official reference, and mark a step complete in the demo. Choose device saving if prompted, reload, and show where you would resume.
+5. **Find a school route and skip a question.** Use a fictional Class IX learner in Telangana. Find the worker-family and SC routes. Open a requirement, leave it unanswered, and explain what you can still do.
+6. **Find a route back to study.** Imagine a learner left school with unfinished exams. Find the official next step, then show how the learner can explore funding for the class they plan to return to.
 
 ## What to record
 
@@ -19,5 +21,7 @@ For each task, record whether the participant finished unaided, finished with he
 | Nursing | The participant distinguishes government from private funding and locates the provider’s current criteria or dates. A course match alone conveys no eligibility decision. |
 | Doctoral physics | Private funding may show zero results. Clearing filters returns the NEC route, whose Northeast residence and fresh-intake requirements still apply. |
 | Journey | The participant can explain the first action, locate its source and resume the step after reload with device saving enabled. |
+| School | The participant recognizes that the two Telangana schemes ask different questions, and can browse when an answer is skipped. |
+| Return to study | The participant finds the official exam or admission guidance and can explain which funding conditions still need checking. |
 
 Record the build and session date. Evaluate statuses against the dated source evidence visible that day. The automated suite uses a fixed India calendar date for those checks. This guide is ready to run. It contains no participant results.

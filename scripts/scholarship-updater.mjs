@@ -165,14 +165,19 @@ function failureReason(error) {
 }
 
 function schoolSourceResults(result) {
-	return schoolSourceIds.map((id) => ({
-		id,
-		state: result.checked.includes(id)
-			? "primary"
-			: result.fallbacks.some((item) => item.id === id)
-				? "alternate"
-				: "unavailable",
-	}));
+	return schoolSourceIds.map((id) => {
+		const fallback = result.fallbacks.find((item) => item.id === id);
+		return {
+			id,
+			state: result.checked.includes(id)
+				? "primary"
+				: fallback?.limited
+					? "partial evidence"
+					: fallback
+						? "alternate"
+						: "unavailable",
+		};
+	});
 }
 
 function sameWindow(left, right) {
@@ -314,8 +319,12 @@ export async function monitor({
 						url: alternate.url,
 						primary: source.url,
 						scope: alternate.scope,
+						limited: alternate.limited === true,
 						reason,
 					});
+					if (alternate.limited) {
+						reviewNeeded.push({ id, url: source.url, issue: alternate.scope });
+					}
 					if (JSON.stringify(fallback) !== JSON.stringify(prior.fallback)) {
 						changes.push({ id, url: alternate.url });
 						nextObservations[id] = { ...prior, fallback };
@@ -385,10 +394,14 @@ function describeStatus(record) {
 
 export function formatReviewReport(today, priorStatus, result) {
 	const modified = statusChanges(priorStatus, result.status);
+	const partial = result.fallbacks.filter(({ limited }) => limited).length;
+	const reached = result.totalSources - result.failures.length;
 	const lines = [
 		`## Scholarship source check · ${today}`,
 		"",
-		`- Sources checked successfully: ${result.totalSources - result.failures.length}/${result.totalSources}`,
+		`- Sources reached: ${reached}/${result.totalSources}`,
+		`- Sources with full evidence for this check: ${reached - partial}/${result.totalSources}`,
+		`- Sources with partial evidence: ${partial}`,
 		`- Changed sources: ${result.changes.length}`,
 		`- Proposed availability changes: ${modified.length}`,
 		"",
