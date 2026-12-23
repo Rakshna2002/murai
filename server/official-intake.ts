@@ -105,6 +105,8 @@ export function getOfficial(value: string, signal: AbortSignal) {
 	return fetchOfficialSnapshot(approved, signal);
 }
 
+export class OfficialSourceError extends Error {}
+
 export function fetchOfficialSnapshot(
 	approved: { url: string; kind: "html" | "pdf" },
 	signal: AbortSignal,
@@ -157,14 +159,19 @@ export function fetchOfficialSnapshot(
 						.toLowerCase();
 					const expected =
 						approved.kind === "pdf" ? "application/pdf" : "text/html";
-					if (
-						response.statusCode !== 200 ||
-						type !== expected ||
-						(response.headers["content-encoding"] &&
-							response.headers["content-encoding"] !== "identity") ||
-						Number(response.headers["content-length"]) > limit
-					) {
-						reject(Error("Source response refused"));
+					const refusal =
+						response.statusCode !== 200
+							? `HTTP ${response.statusCode ?? "unknown"}`
+							: type !== expected
+								? "Unexpected content type"
+								: response.headers["content-encoding"] &&
+										response.headers["content-encoding"] !== "identity"
+									? "Unexpected content encoding"
+									: Number(response.headers["content-length"]) > limit
+										? "Source response too large"
+										: undefined;
+					if (refusal) {
+						reject(new OfficialSourceError(refusal));
 						response.destroy();
 						return;
 					}
@@ -174,7 +181,7 @@ export function fetchOfficialSnapshot(
 						size += chunk.length;
 						if (size <= limit) chunks.push(chunk);
 						else {
-							reject(Error("Source response too large"));
+							reject(new OfficialSourceError("Source response too large"));
 							response.destroy();
 						}
 					});

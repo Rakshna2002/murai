@@ -32,6 +32,32 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
+      - name: Diagnose the official source requests
+        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/scholarship-source-reliability'
+        run: |
+          node --input-type=module <<'JS'
+          import { fetchOfficialSnapshot } from './server/official-intake.ts';
+          import { sources } from './scripts/scholarship-sources.mjs';
+          const checks = {
+            nmmss: sources.nmmss,
+            tamilNaduSchool: sources.tamilNaduSchool,
+            rajasthanNotices: sources.rajasthanNotices,
+            rajasthanRules: sources.rajasthanRules,
+            tamilNaduDepartment: { kind: 'html', url: 'https://bcmbcmw.tn.gov.in/welfschemes.htm' },
+            rajasthanPortal: { kind: 'html', url: 'https://scholarship.rajasthan.gov.in/' },
+            rajasthanNoticesIndex: { kind: 'html', url: 'https://sje.rajasthan.gov.in/Scholarship_Portal.aspx/Default.aspx?PageID=2204' },
+            scMinistry: { kind: 'html', url: 'https://socialjustice.gov.in/index.php/schemes/25' },
+            nmmsMinistry: { kind: 'pdf', url: 'https://dsel.education.gov.in/sites/default/files/update/PIB2167076.pdf' },
+          };
+          await Promise.all(Object.entries(checks).map(async ([id, source]) => {
+            try {
+              const result = await fetchOfficialSnapshot(source, AbortSignal.timeout(20000));
+              console.log(id, 'OK', result.body.length);
+            } catch (error) {
+              console.log(id, error.code ?? error.name, error.message);
+            }
+          }));
+          JS
 
   propose:
     if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
