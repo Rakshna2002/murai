@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile, appendFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parse } from "parse5";
 import {
@@ -227,7 +228,13 @@ function propose(status, id, update, today) {
 	status[id] = { ...update, reviewedOn: today };
 }
 
-export async function monitor({ observations, status, today, retrieve }) {
+export async function monitor({
+	observations,
+	status,
+	today,
+	retrieve,
+	registry = sources,
+}) {
 	const nextObservations = { ...observations };
 	const nextStatus = { ...status };
 	const changes = [];
@@ -235,7 +242,7 @@ export async function monitor({ observations, status, today, retrieve }) {
 	const fallbacks = [];
 	const checked = [];
 	const reviewNeeded = [];
-	for (const [id, source] of Object.entries(sources)) {
+	for (const [id, source] of Object.entries(registry)) {
 		try {
 			const observed = snapshot(id, source, await retrieve(id, source));
 			const { fallback, ...prior } = observations[id] ?? {};
@@ -334,6 +341,7 @@ export async function monitor({ observations, status, today, retrieve }) {
 		failures,
 		fallbacks,
 		checked,
+		totalSources: Object.keys(registry).length,
 		reviewNeeded,
 	};
 }
@@ -380,7 +388,7 @@ export function formatReviewReport(today, priorStatus, result) {
 	const lines = [
 		`## Scholarship source check · ${today}`,
 		"",
-		`- Sources checked successfully: ${Object.keys(sources).length - result.failures.length}/${Object.keys(sources).length}`,
+		`- Sources checked successfully: ${result.totalSources - result.failures.length}/${result.totalSources}`,
 		`- Changed sources: ${result.changes.length}`,
 		`- Proposed availability changes: ${modified.length}`,
 		"",
@@ -445,6 +453,29 @@ export function formatReviewReport(today, priorStatus, result) {
 }
 
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
+async function retrieveOfficial(_id, source) {
+	const request = async () =>
+		(
+			await fetchOfficialSnapshot(
+				source,
+				AbortSignal.timeout(source.timeoutMs ?? 12_000),
+			)
+		).body;
+	try {
+		return await request();
+	} catch (error) {
+		if (
+			!source.retryTransient ||
+			!["ABORT_ERR", "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN"].includes(
+				error?.code,
+			)
+		)
+			throw error;
+		await delay(1000);
+		return request();
+	}
+}
+
 export async function run(args) {
 	const fixtureIndex = args.indexOf("--fixtures");
 	const fixturePath = fixtureIndex === -1 ? undefined : args[fixtureIndex + 1];
@@ -458,22 +489,28 @@ export async function run(args) {
 	const status = await readJson(statusFile);
 	const retrieve = fixturePath
 		? (id) => readFile(join(fixturePath, id))
-		: async (_id, source) =>
-				(
-					await fetchOfficialSnapshot(
-						source,
-						AbortSignal.timeout(source.timeoutMs ?? 12_000),
-					)
-				).body;
-	const result = await monitor({ observations, status, today, retrieve });
+		: retrieveOfficial;
+	const schoolOnly = args.includes("--require-school-sources");
+	if (schoolOnly && args.includes("--write"))
+		throw Error("School-source verification is read-only");
+	const registry = schoolOnly
+		? Object.fromEntries(schoolSourceIds.map((id) => [id, sources[id]]))
+		: sources;
+	const result = await monitor({
+		observations,
+		status,
+		today,
+		retrieve,
+		registry,
+	});
 	const summary = formatReviewReport(today, status, result);
 	process.stdout.write(summary);
 	if (process.env.GITHUB_STEP_SUMMARY)
 		await appendFile(process.env.GITHUB_STEP_SUMMARY, summary, "utf8");
-	if (result.failures.length === Object.keys(sources).length)
+	if (result.failures.length === result.totalSources)
 		throw Error("Every source check failed");
 	if (
-		args.includes("--require-school-sources") &&
+		schoolOnly &&
 		schoolSourceResults(result).some(({ state }) => state === "unavailable")
 	)
 		throw Error(

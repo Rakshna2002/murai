@@ -25,6 +25,8 @@ export const sources = {
 				"Official scheme directory only. Check the SJE notice index manually for orders and dates.",
 			expectedText: "SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE",
 			includeFormContent: true,
+			timeoutMs: 25_000,
+			retryTransient: true,
 		},
 	},
 	rajasthanRules: {
