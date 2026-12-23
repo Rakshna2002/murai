@@ -3,9 +3,13 @@ import { preview } from "vite";
 import { mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 mkdirSync("screens", { recursive: true });
-const server = await preview({
-	preview: { host: "127.0.0.1", port: 4188, strictPort: true },
-});
+const releaseUrl = process.env.MURAI_E2E_URL;
+const guestUrl = releaseUrl || "http://127.0.0.1:4188";
+const server = releaseUrl
+	? undefined
+	: await preview({
+			preview: { host: "127.0.0.1", port: 4188, strictPort: true },
+		});
 const browser = await chromium.launch({ channel: "msedge" });
 try {
 	const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -13,7 +17,7 @@ try {
 	const errors = [];
 	page.on("pageerror", (err) => errors.push(err.message));
 	const go = async () => {
-		await page.goto("http://127.0.0.1:4188");
+		await page.goto(guestUrl);
 		await page.locator("h1").waitFor();
 		await page.evaluate(() => document.fonts.ready);
 	};
@@ -161,7 +165,7 @@ try {
 		viewport: { width: 390, height: 844 },
 	});
 	await guides.clock.setFixedTime(new Date("2026-12-20T09:00:00Z"));
-	await guides.goto("http://127.0.0.1:4188");
+	await guides.goto(guestUrl);
 	const guideButton = (name) =>
 		guides.getByRole("button", { name, exact: true }).click();
 	const browseGuides = async () => {
@@ -437,10 +441,19 @@ try {
 	await guides
 		.getByRole("link", { name: /NIOS readmission and credit transfer/ })
 		.waitFor();
+	await guides.getByRole("dialog").evaluate(async (dialog) => {
+		await document.fonts.ready;
+		await Promise.all(
+			dialog.getAnimations().map((animation) => animation.finished),
+		);
+	});
 	await guides.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
 	assert.deepEqual(
 		await guides.evaluate(async () =>
-			(await window.axe.run()).violations.map((violation) => violation.id),
+			(await window.axe.run()).violations.map(({ id, nodes }) => ({
+				id,
+				targets: nodes.map(({ target }) => target),
+			})),
 		),
 		[],
 	);
@@ -491,11 +504,9 @@ try {
 	await homeState.selectOption("Rajasthan");
 	await guides.getByLabel("Career or program").fill("BSc Nursing");
 	await guideButton("Search scholarships");
-	const collegeRoute = guides
-		.getByRole("article")
-		.filter({
-			hasText: "Rajasthan · SC post-matric scholarship for higher study",
-		});
+	const collegeRoute = guides.getByRole("article").filter({
+		hasText: "Rajasthan · SC post-matric scholarship for higher study",
+	});
 	await collegeRoute.getByText("Open", { exact: true }).waitFor();
 	assert.equal(
 		await collegeRoute
@@ -518,12 +529,9 @@ try {
 	await homeState.selectOption("Telangana");
 	await guides.getByLabel("Current or planned class").selectOption("5");
 	await guideButton("Show school funding");
-	const workerRoute = guides
-		.getByRole("article")
-		.filter({
-			hasText:
-				"Telangana · Pre-matric scholarship for eligible worker families",
-		});
+	const workerRoute = guides.getByRole("article").filter({
+		hasText: "Telangana · Pre-matric scholarship for eligible worker families",
+	});
 	await workerRoute.getByText("Check published requirements").press("Enter");
 	await workerRoute.getByLabel(/occupation listed under Component 2/).waitFor();
 	assert.equal(
@@ -596,7 +604,7 @@ try {
 	const intake = await browser.newPage({
 		viewport: { width: 390, height: 844 },
 	});
-	await intake.goto("http://127.0.0.1:4188");
+	await intake.goto(guestUrl);
 	const command = (name) =>
 		intake.getByRole("button", { name, exact: true }).click();
 	const openIntake = async (type) => {
@@ -752,7 +760,9 @@ try {
 	}
 	if (!process.env.VITE_OLLAMA_MODEL) {
 		const offline = await browser.newPage();
-		await offline.goto(new URL("./Murai.html", import.meta.url).href);
+		await offline.goto(
+			new URL("./Murai.html", releaseUrl || import.meta.url).href,
+		);
 		await offline
 			.getByRole("heading", { name: "Gather documents" })
 			.waitFor({ timeout: 3500 });
@@ -775,5 +785,5 @@ try {
 	}
 } finally {
 	await browser.close();
-	await server.close();
+	await server?.close();
 }
