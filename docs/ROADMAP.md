@@ -22,4 +22,6 @@ Discovery now has school and return-to-study routes, with national sources and a
 
 The updater reports individual school-source checks and distinguishes primary sources from official alternatives. Rajasthan SJE orders still require manual review when its notice index is unavailable.
 
+Rajasthan’s 2026–27 higher-study route now has a reviewed student application window separate from school funding. Telangana school discovery covers both components of the pre-matric order. Confirm current Telangana intake dates before showing an open window.
+
 The account phase has a configured-web preview of email-code sign-in, private progress copying and restore previews. A staging project, real delivery and isolation smoke tests, and self-serve account identity deletion remain open. [Account setup and verification](ACCOUNT_PROGRESS.md)

@@ -6,7 +6,8 @@ export const sources = {
 		fallback: {
 			kind: "pdf",
 			url: "https://uat.nsp.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
-			scope: "NSP alternate for the public NMMSS guideline PDF. It does not establish current dates.",
+			scope:
+				"NSP alternate for the public NMMSS guideline PDF. It does not establish current dates.",
 			timeoutMs: 20_000,
 		},
 	},
@@ -22,7 +23,7 @@ export const sources = {
 	},
 	rajasthanNotices: {
 		kind: "html",
-		url: "https://sje.rajasthan.gov.in/scholarship_portal.aspx/Default.aspx?PageID=3448",
+		url: "https://sje.rajasthan.gov.in/Scholarship_Portal.aspx/Default.aspx?PageID=2204",
 		includeFormContent: true,
 		fallback: {
 			kind: "html",
@@ -34,6 +35,10 @@ export const sources = {
 			timeoutMs: 25_000,
 			retryTransient: true,
 		},
+	},
+	rajasthanStudentExtension2026: {
+		kind: "pdf",
+		url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202610281148279158.pdf",
 	},
 	rajasthanRules: {
 		kind: "pdf",
@@ -47,6 +52,10 @@ export const sources = {
 	uttarPradeshObc: {
 		kind: "html",
 		url: "https://hamirpur.nic.in/backward-welfare-department-2/",
+	},
+	telanganaPrematric: {
+		kind: "pdf",
+		url: "https://telanganaepass.cgg.gov.in/downloads/GO_1_Communicated_Prematric_SC_Welfare.pdf",
 	},
 	nios: {
 		kind: "html",

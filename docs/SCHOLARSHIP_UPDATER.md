@@ -1,6 +1,6 @@
 # Scholarship source updater
 
-GitHub Actions checks 25 approved sources daily at 02:23 UTC (07:53 India time). The workflow also supports manual runs. [Fixed source registry](../scripts/scholarship-sources.mjs)
+GitHub Actions checks 27 approved sources daily at 02:23 UTC (07:53 India time). The workflow also supports manual runs. [Fixed source registry](../scripts/scholarship-sources.mjs)
 
 ## What the updater proposes
 

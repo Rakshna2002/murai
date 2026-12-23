@@ -451,7 +451,9 @@ try {
 	const optIn = guides.getByRole("checkbox", { name: optInName });
 	await optIn.check();
 	await guides.getByRole("heading", { name: "New matches" }).waitFor();
-	const readyAlertToggle = guides.locator('input[aria-describedby="matching-alert-privacy"]:enabled');
+	const readyAlertToggle = guides.locator(
+		'input[aria-describedby="matching-alert-privacy"]:enabled',
+	);
 	await readyAlertToggle.waitFor();
 	await guides.reload();
 	await guideButton("Scholarship alerts");
@@ -484,6 +486,73 @@ try {
 	await guides
 		.getByRole("heading", { name: "Check the requirements for your class" })
 		.waitFor();
+	await guides.clock.setFixedTime(new Date("2026-12-23T09:00:00Z"));
+	await guideButton("Find scholarships");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Career or program").fill("BSc Nursing");
+	await guideButton("Search scholarships");
+	const collegeRoute = guides
+		.getByRole("article")
+		.filter({
+			hasText: "Rajasthan · SC post-matric scholarship for higher study",
+		});
+	await collegeRoute.getByText("Open", { exact: true }).waitFor();
+	assert.equal(
+		await collegeRoute
+			.getByRole("link", { name: /Application status source/ })
+			.getAttribute("href"),
+		"https://sje.rajasthan.gov.in/siteadmin/Uploads/202610281148279158.pdf",
+	);
+	await collegeRoute
+		.getByRole("button", {
+			name: "Start Rajasthan · SC post-matric scholarship for higher study",
+		})
+		.press("Enter");
+	await guides
+		.getByRole("heading", {
+			name: "Confirm your course and Rajasthan eligibility",
+		})
+		.waitFor();
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	await homeState.selectOption("Telangana");
+	await guides.getByLabel("Current or planned class").selectOption("5");
+	await guideButton("Show school funding");
+	const workerRoute = guides
+		.getByRole("article")
+		.filter({
+			hasText:
+				"Telangana · Pre-matric scholarship for eligible worker families",
+		});
+	await workerRoute.getByText("Check published requirements").press("Enter");
+	await workerRoute.getByLabel(/occupation listed under Component 2/).waitFor();
+	assert.equal(
+		await workerRoute
+			.getByLabel(/annual income|Scheduled Caste certificate/)
+			.count(),
+		0,
+	);
+	assert.equal(
+		await guides
+			.getByRole("heading", { name: "Telangana · SC pre-matric scholarship" })
+			.count(),
+		0,
+	);
+	await workerRoute
+		.getByRole("button", { name: /^Start Telangana/ })
+		.press("Enter");
+	await guides
+		.getByRole("heading", { name: "Check the requirements for your class" })
+		.waitFor();
+	assert.equal(
+		await guides
+			.getByRole("link", { name: "Open official portal" })
+			.getAttribute("href"),
+		"https://telanganaepass.cgg.gov.in/",
+	);
+	console.log(
+		"Rajasthan higher-study dates and Telangana school component checks passed",
+	);
 	console.log(
 		"School and returning learner routes, local eligibility, and alert controls passed",
 	);
