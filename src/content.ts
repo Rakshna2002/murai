@@ -104,3 +104,69 @@ export const accountText = {
 	writeError:
 		"The change could not be confirmed. Check the account copy before trying again.",
 };
+
+export const scholarshipAlertText = {
+	title: "Scholarship alerts",
+	priority: "Prioritize scholarships for students with disabilities",
+	priorityDescription:
+		"This changes the order for this search. Check the provider’s requirements to see if you qualify.",
+	priorityReason:
+		"Shown first because you prioritized disability-related funding.",
+	privacy:
+		"Follows are saved in this browser. Alerts appear here when reviewed dates show an application is open.",
+	empty:
+		"Follow a scholarship from your search results to see its application status here.",
+	loading: "Loading scholarship follows…",
+	readError: "Could not load scholarship follows on this device.",
+	saveError: "Could not update scholarship follows. Please try again.",
+};
+
+export const matchingText = {
+	mode: "What are you looking for?",
+	college: "College or vocational funding",
+	school: "School funding",
+	returning: "Return to study",
+	state: "Domicile state or union territory",
+	stateHint: "Use the state or territory whose domicile rules apply to you.",
+	schoolClass: "Current or planned class",
+	browse: "Show school funding",
+	gap: "State-specific options are limited in this catalog. Check the official portal for additional opportunities.",
+	checkTitle: "Check published requirements",
+	checkPrivacy:
+		"Answers are optional and saved only in this browser. Keep certificates and identification with the provider.",
+	checkUnknown: "Check this condition",
+	checkMatched: "Your answers match the requirements shown",
+	checkMismatch: "An answer conflicts with a published requirement",
+	checkBoundary: "The provider confirms eligibility and selects recipients.",
+	alertOptIn: "Show alerts for new scholarships matching my answers",
+	alertHint:
+		"Murai checks for recently opened applications when you visit, using answers saved on this device.",
+	clear: "Clear saved eligibility answers",
+	alertEmpty:
+		"No newly opened scholarships match your saved answers right now.",
+	error: "Could not update eligibility answers on this device. Try again.",
+	readError:
+		"Could not read saved eligibility answers. You can still review published requirements.",
+	returnStage: "What were you studying?",
+	returnSituation: "Where did you stop?",
+	returnNotStarted: "I haven’t started the next level",
+	returnInterrupted: "I stopped during a course",
+	returnExams: "I have unfinished exams",
+	returnRenewal: "I missed a scholarship renewal",
+	returnSchool: "School",
+	returnCollege: "College or vocational study",
+	returnTitle: "Your next step back to study",
+	returnSchoolStart:
+		"Ask the school or local education office about re-enrolment. For Classes X or XII, check whether NIOS admission is an option for you.",
+	returnSchoolExam:
+		"Ask your previous board about the next exam opportunity. For Class X or XII, check NIOS readmission if you previously studied with NIOS, or its transfer of credit rules if you passed subjects through another recognized board.",
+	returnCollegeStart:
+		"Ask the admissions office for the current intake and whether your past qualifications meet the entry rules.",
+	returnCollegeResume:
+		"Ask your institution’s registrar about re-registration or readmission, exam attempts and deadlines. Ask the receiving institution to confirm which credits it can accept.",
+	returnRenewalHelp:
+		"Open the provider’s current renewal rules and contact its school or college liaison. Confirm whether your award can be renewed or whether a different funding route applies.",
+	returnFunding: "Funding options to check",
+	returnFundingHint:
+		"Use the class or course you plan to return to. Check any current enrolment, study mode or renewal requirements with the provider.",
+};

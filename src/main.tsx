@@ -13,6 +13,7 @@ import {
 import { createRoot } from "react-dom/client";
 import {
 	ArrowRight,
+	Bell,
 	BookOpen,
 	Check,
 	ChevronDown,
@@ -32,7 +33,13 @@ import {
 	Trophy,
 	UserRound,
 } from "lucide-react";
-import { copy, extras, steps } from "./content";
+import {
+	copy,
+	extras,
+	matchingText,
+	scholarshipAlertText,
+	steps,
+} from "./content";
 import {
 	Card,
 	Help,
@@ -51,9 +58,27 @@ import {
 	transition,
 	type Journey,
 } from "./engine";
-import { clear, load, save } from "./storage";
+import {
+	clear,
+	load,
+	loadScholarshipFollows,
+	loadScholarshipChecks,
+	changeScholarshipChecks,
+	save,
+	setScholarshipFollow,
+} from "./storage";
 import { verifiedTemplate } from "./verified-journeys";
 import { ScholarshipDiscovery } from "./ScholarshipDiscovery";
+import { ScholarshipAlerts } from "./ScholarshipAlerts";
+import { currentFollowedScholarships } from "./scholarship-follows";
+import {
+	applyScholarshipCheckChange,
+	currentMatchingScholarships,
+	emptyScholarshipChecks,
+	type LocalScholarshipChecks,
+	type ScholarshipCheckChange,
+} from "./scholarship-eligibility";
+import { indiaCalendarDay } from "./scholarship-availability";
 import { accountAvailable } from "./account-config";
 
 const AccountProgressPanel = lazy(() => import("./AccountProgressPanel"));
@@ -66,6 +91,23 @@ function App() {
 		[error, warn] = useState(""),
 		[message, announce] = useState(""),
 		[notes, note] = useState(false);
+	const [followed, setFollowed] = useState<string[]>();
+	const [savingFollow, setSavingFollow] = useState(false);
+	const [followError, setFollowError] = useState("");
+	const [alertDay, setAlertDay] = useState(indiaCalendarDay);
+	const [eligibility, setEligibility] = useState<LocalScholarshipChecks>();
+	const [savingChecks, setSavingChecks] = useState(false);
+	const [checksError, setChecksError] = useState("");
+	const matchingEntries = currentMatchingScholarships(
+		eligibility ?? emptyScholarshipChecks,
+		alertDay,
+	);
+	const monitorsScholarships = Boolean(followed?.length || eligibility?.alerts);
+	const followedEntries = currentFollowedScholarships(followed ?? [], alertDay);
+	const openAlerts =
+		followedEntries.filter(({ status }) => status.key === "open").length +
+		matchingEntries.filter(({ template }) => !followed?.includes(template.id))
+			.length;
 	const detail = useRef<HTMLElement>(null);
 	const j = list[0],
 		demo = j?.id === "sample",
@@ -109,7 +151,63 @@ function App() {
 	const initialRestore = useEffectEvent(restore);
 	useEffect(() => {
 		void initialRestore();
+		void loadScholarshipFollows().then(setFollowed, () => {
+			setFollowed([]);
+			setFollowError(scholarshipAlertText.readError);
+		});
+		void loadScholarshipChecks().then(setEligibility, () => {
+			setEligibility(emptyScholarshipChecks);
+			setChecksError(matchingText.readError);
+		});
 	}, []);
+	useEffect(() => {
+		if (!monitorsScholarships) return;
+		const refreshDay = () => setAlertDay(indiaCalendarDay());
+		refreshDay();
+		window.addEventListener("focus", refreshDay);
+		const timer = window.setInterval(refreshDay, 60_000);
+		return () => {
+			window.removeEventListener("focus", refreshDay);
+			window.clearInterval(timer);
+		};
+	}, [monitorsScholarships]);
+	async function changeChecks(change: ScholarshipCheckChange) {
+		if (!eligibility || savingChecks) return;
+		setSavingChecks(true);
+		setChecksError("");
+		setEligibility(applyScholarshipCheckChange(eligibility, change));
+		try {
+			setEligibility(await changeScholarshipChecks(change));
+		} catch {
+			setEligibility(eligibility);
+			setChecksError(matchingText.error);
+		} finally {
+			setSavingChecks(false);
+		}
+	}
+	const checks = {
+		value: eligibility ?? emptyScholarshipChecks,
+		busy: eligibility === undefined || savingChecks,
+		error: checksError,
+		change: changeChecks,
+	};
+	async function changeFollow(id: string, shouldFollow: boolean) {
+		setSavingFollow(true);
+		setFollowError("");
+		try {
+			setFollowed(await setScholarshipFollow(id, shouldFollow));
+		} catch {
+			setFollowError(scholarshipAlertText.saveError);
+		} finally {
+			setSavingFollow(false);
+		}
+	}
+	const follows = {
+		ids: followed ?? [],
+		busy: followed === undefined || savingFollow,
+		error: followError,
+		change: changeFollow,
+	};
 	function store(items: Journey[]) {
 		if (mode === "saved")
 			save(items).catch(() => {
@@ -227,6 +325,14 @@ function App() {
 							onClick={() => show("Find scholarships")}
 						>
 							Find scholarships <ArrowRight size={16} />
+						</button>
+						<button
+							type="button"
+							className="outline"
+							onClick={() => show(scholarshipAlertText.title)}
+						>
+							<Bell size={16} /> {scholarshipAlertText.title}
+							{openAlerts ? ` · ${openAlerts} open` : ""}
 						</button>
 						<button
 							type="button"
@@ -545,12 +651,23 @@ function App() {
 					{modal === "Find scholarships" && (
 						<ScholarshipDiscovery
 							journeys={list}
+							follows={follows}
+							checks={checks}
 							choose={(item) =>
 								activate(
 									list.find((journey) => journey.id === item.id) ??
 										startVerified(item),
 								)
 							}
+						/>
+					)}
+					{modal === scholarshipAlertText.title && (
+						<ScholarshipAlerts
+							entries={followedEntries}
+							follows={follows}
+							checks={checks}
+							matches={matchingEntries}
+							search={() => show("Find scholarships")}
 						/>
 					)}
 					{modal === "New journey" &&
@@ -643,6 +760,7 @@ function App() {
 								Session data disappears on reload. Raw intake text and Stuck
 								Cards are never saved automatically.
 							</p>
+							<p>{scholarshipAlertText.privacy}</p>
 							{accountAvailable && mode !== "loading" && (
 								<button type="button" onClick={() => show("Account progress")}>
 									Account progress
@@ -669,14 +787,19 @@ function App() {
 							)}
 							<button
 								type="button"
+								disabled={follows.busy || checks.busy}
 								onClick={async () => {
 									if (
 										confirm(
-											"Erase all journeys, notes and preferences from this browser?",
+											"Erase all journeys, notes, preferences and scholarship follows from this browser?",
 										)
 									) {
 										try {
 											await clear();
+											setFollowed([]);
+											setFollowError("");
+											setEligibility(emptyScholarshipChecks);
+											setChecksError("");
 											setMode("session");
 											replace([]);
 											warn("");

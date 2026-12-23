@@ -364,8 +364,131 @@ try {
 	await guides
 		.getByRole("heading", { name: "North Eastern Council Merit Scholarship" })
 		.waitFor();
+	await guides.getByLabel("Study level").selectOption("any");
+	await validationGoal.fill("BSc Nursing");
+	await validationGoal.press("Enter");
+	await guides
+		.getByRole("checkbox", {
+			name: "Prioritize scholarships for students with disabilities",
+		})
+		.check();
+	const disabilityScholarship =
+		"Post-Matric Scholarship for Students with Disabilities";
+	assert.equal(
+		await guides.getByRole("article").first().getByRole("heading").innerText(),
+		disabilityScholarship,
+	);
+	await guides.getByText("6 matches for Nursing · undergraduate.").waitFor();
+	await guideButton(`Follow ${disabilityScholarship}`);
+	await guides
+		.getByRole("button", { name: `Unfollow ${disabilityScholarship}` })
+		.waitFor();
+	await guides.reload();
+	await guideButton("Scholarship alerts · 1 open");
+	await guides.getByRole("heading", { name: disabilityScholarship }).waitFor();
+	assert.equal(
+		await guides
+			.getByRole("link", { name: "Check application dates" })
+			.getAttribute("href"),
+		"https://scholarships.gov.in/All-Scholarships",
+	);
+	await guides.clock.setFixedTime(new Date("2027-01-01T09:00:00Z"));
+	await guides.reload();
+	await guideButton("Scholarship alerts");
+	await guides.getByText("Listed window closed", { exact: true }).waitFor();
+	await guideButton(`Unfollow ${disabilityScholarship}`);
+	await guides
+		.getByText(/Follow a scholarship from your search results/)
+		.waitFor();
+	await guides.keyboard.press("Escape");
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	const homeState = guides.getByLabel("Domicile state or union territory");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Current or planned class").selectOption("11");
+	await guides
+		.getByRole("button", { name: "Show school funding" })
+		.press("Enter");
+	const rajasthan = guides
+		.getByRole("article")
+		.filter({ hasText: "Rajasthan · SC post-matric scholarship" });
+	await rajasthan.getByText("Check published requirements").press("Enter");
+	await rajasthan.getByText("Check this condition", { exact: true }).waitFor();
+	const category = rajasthan.getByLabel(/Scheduled Caste certificate/);
+	await category.selectOption("yes");
+	await category
+		.locator('option[value="yes"]:checked')
+		.waitFor({ state: "attached" });
+	await homeState.selectOption("Tamil Nadu");
+	await guides.getByRole("heading", { name: /Tamil Nadu · BC/ }).waitFor();
+	await rajasthan.waitFor({ state: "detached" });
+	await homeState.selectOption("Punjab");
+	await guides
+		.getByRole("heading", { name: "HDFC Bank Parivartan ECSS · School" })
+		.waitFor();
+	await guides.getByText(/State-specific options are limited/).waitFor();
+	await guides
+		.getByLabel("What are you looking for?")
+		.selectOption("returning");
+	await guides.getByLabel("Where did you stop?").selectOption("exams");
+	await guides
+		.getByRole("heading", { name: "Your next step back to study" })
+		.waitFor();
+	await guides
+		.getByRole("link", { name: /NIOS readmission and credit transfer/ })
+		.waitFor();
+	await guides.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+	assert.deepEqual(
+		await guides.evaluate(async () =>
+			(await window.axe.run()).violations.map((violation) => violation.id),
+		),
+		[],
+	);
+	await guides.screenshot({ path: "screens/return-to-study.png" });
+	await guides.keyboard.press("Escape");
+	await guideButton("Scholarship alerts");
+	const optInName = "Show alerts for new scholarships matching my answers";
+	const optIn = guides.getByRole("checkbox", { name: optInName });
+	await optIn.check();
+	await guides.getByRole("heading", { name: "New matches" }).waitFor();
+	const readyAlertToggle = guides.locator('input[aria-describedby="matching-alert-privacy"]:enabled');
+	await readyAlertToggle.waitFor();
+	await guides.reload();
+	await guideButton("Scholarship alerts");
+	await guides.getByRole("heading", { name: "New matches" }).waitFor();
+	assert.equal(await optIn.isChecked(), true);
+	await guides.keyboard.press("Escape");
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Current or planned class").selectOption("11");
+	await guideButton("Show school funding");
+	await rajasthan.getByText("Check published requirements").press("Enter");
+	assert.equal(await category.inputValue(), "yes");
+	await guides.keyboard.press("Escape");
+	await guideButton("Scholarship alerts");
+	await guideButton("Clear saved eligibility answers");
+	await guides
+		.getByRole("heading", { name: "New matches" })
+		.waitFor({ state: "detached" });
+	await readyAlertToggle.waitFor();
+	await guides.reload();
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Current or planned class").selectOption("11");
+	await guideButton("Show school funding");
+	await rajasthan.getByText("Check published requirements").press("Enter");
+	assert.equal(await category.inputValue(), "");
+	await guideButton("Start Rajasthan · SC post-matric scholarship");
+	await guides
+		.getByRole("heading", { name: "Check the requirements for your class" })
+		.waitFor();
 	console.log(
-		"Scholarship discovery, goal spelling, filter recovery, source link and saved journey passed",
+		"School and returning learner routes, local eligibility, and alert controls passed",
+	);
+	console.log(
+		"Scholarship discovery, disability priority, local follows and dated alerts passed",
 	);
 	await guides.close();
 	console.log(

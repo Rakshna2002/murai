@@ -1,4 +1,32 @@
 export const sources = {
+	nmmss: {
+		kind: "pdf",
+		url: "https://scholarships.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
+	},
+	tamilNaduSchool: {
+		kind: "html",
+		url: "https://www.bcw.tn.gov.in/sub_page/8",
+	},
+	rajasthanNotices: {
+		kind: "html",
+		url: "https://sje.rajasthan.gov.in/scholarship_portal.aspx/Default.aspx?PageID=3448",
+	},
+	rajasthanRules: {
+		kind: "pdf",
+		url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202402081254549787.pdf",
+	},
+	uttarPradeshObc: {
+		kind: "html",
+		url: "https://hamirpur.nic.in/backward-welfare-department-2/",
+	},
+	nios: {
+		kind: "html",
+		url: "https://rcallahabad.nios.ac.in/faqs.html",
+	},
+	niosAdmission: {
+		kind: "html",
+		url: "https://sdmis.nios.ac.in/",
+	},
 	nec: {
 		kind: "pdf",
 		url: "https://scholarships.gov.in/public/schemeGuidelines/NEC_1234_G.pdf",
