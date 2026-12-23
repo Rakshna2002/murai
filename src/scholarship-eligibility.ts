@@ -28,6 +28,49 @@ const schoolEcss = {
 } satisfies RuleSet;
 
 export const eligibilityRules: Readonly<Partial<Record<string, RuleSet>>> = {
+	"verified-rj-sc-college-v1": {
+		version: "2026-27-v1",
+		url: schoolSources.rajasthanRules,
+		label: "National SC post-matric eligibility guidelines",
+		required: {
+			domicile: "Rajasthan is my domicile for this application.",
+			category:
+				"My Scheduled Caste certificate is recognized by Rajasthan for this scheme.",
+			course:
+				"My institution confirms that my course is recognized for this scholarship.",
+		},
+	},
+	"verified-ts-sc-school-v1": {
+		version: "component-1-v1",
+		url: `${schoolSources.telanganaPrematric}#page=2`,
+		label: "Telangana pre-matric order · Component 1",
+		required: {
+			class: "I’m studying full-time in Class IX or X.",
+			school:
+				"My school is covered by the Telangana order and has a UDISE code.",
+			category:
+				"I have the Scheduled Caste certificate issued through Mee-Seva that the order requires.",
+			income: "My parent or guardian’s annual income is ₹2.5 lakh or less.",
+			otherAid: "I’m not receiving another government pre-matric scholarship.",
+		},
+		selection:
+			"The order lists a separate additional allowance for students with disabilities.",
+	},
+	"verified-ts-occupation-school-v1": {
+		version: "component-2-v1",
+		url: `${schoolSources.telanganaPrematric}#page=2`,
+		label: "Telangana pre-matric order · Component 2",
+		required: {
+			class: "I’m studying full-time in Class I–X.",
+			school:
+				"My school is covered by the Telangana order and has a UDISE code.",
+			occupation:
+				"My parent or guardian works in an occupation listed under Component 2 of the order.",
+			otherAid: "I’m not receiving another government pre-matric scholarship.",
+		},
+		selection:
+			"This component applies across caste and religion. The order lists a separate additional allowance for students with disabilities.",
+	},
 	"verified-ecss-school-v1": schoolEcss,
 	"verified-depwd-postmatric-v1": {
 		version: "2026-27-v1",
@@ -84,7 +127,7 @@ export const eligibilityRules: Readonly<Partial<Record<string, RuleSet>>> = {
 			"Examination-fee reimbursement depends on the medium and community. For the published BC English-medium route the parental income ceiling is ₹2.5 lakh. See the department’s separate MBC, DNC and Tamil-medium provisions.",
 	},
 	"verified-rj-sc-school-v1": {
-		version: "2023-guidelines-v1",
+		version: "sc-guidelines-v2",
 		url: schoolSources.rajasthanRules,
 		label: "SC post-matric guidelines · course groups and eligibility",
 		required: {

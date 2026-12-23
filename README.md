@@ -4,12 +4,16 @@ A guest-first process navigator for learners across India who need to understand
 ![Practice workspace](docs/workspace.png)
 
 ## Run
-Use Node 24 and npm. Run npm ci, npm run release, then open Murai.html in Edge. For development use npm run dev. Deploy dist to static HTTPS hosting at the site root. No account, model, external fonts or keys required. File URL storage and clipboard behavior depend on the browser. Prefer localhost for reliable origin storage.
+Open the [English guest demo](https://rakshna2002.github.io/murai/). It opens in guest mode and needs no account or local model. The [offline backup](https://rakshna2002.github.io/murai/Murai.html) supports selectable-text PDFs. File URL storage and clipboard behavior depend on the browser.
+
+For local development, use Node 24 and run `npm ci` and `npm run dev`. Run `npm run release` to build the local web app and offline HTML. The **Publish guest demo** workflow publishes the HTTPS version from `main`.
 
 ## Try it
 Choose **Find scholarships** and type an English goal such as “I want to study BSc Nursing.” Search compares the course and study level with Murai’s reviewed government and private listings. Check the provider’s current criteria and intake dates, then start or resume the matching application journey.
 
-Use **Open applications only** to find opportunities with a current published application window or a provider-confirmed rolling intake. Search covers sixteen reviewed opportunities. Results flag residence requirements where they apply, and distinguish application windows from renewal dates and award paperwork. [Source register](docs/VERIFIED_JOURNEYS.md)
+Use **Open applications only** to find opportunities with a current published application window or a provider-confirmed rolling intake. Results flag residence requirements where they apply, and distinguish application windows from renewal dates and award paperwork. [Source register](docs/VERIFIED_JOURNEYS.md)
+
+For the judge walkthrough, start with nursing or choose **School funding** and select Telangana. Use **Return to study** to explore the official next step after a break. Start a journey, inspect the evidence and try **I’m stuck** to see recovery guidance and preview a Stuck Card. If you want to demonstrate resume, enable device saving and reload.
 
 See [the scholarship updater runbook](docs/SCHOLARSHIP_UPDATER.md) for scheduled source checks and reviewing proposed catalog changes.
 
@@ -47,4 +51,4 @@ Open **New journey** and choose a source type.
 ## Verify
 Run npm test, npm run lint, npm run release and npm run e2e. The last command requires Microsoft Edge, port 4188 and the built files. For the simulated outage set VITE_OLLAMA_MODEL=test-unavailable during both release and e2e, then rebuild without it.
 
-React, TypeScript, Vite and Zod implement the workspace. See [architecture](docs/ARCHITECTURE.md), [limits](docs/FEATURE_INVENTORY.md), [privacy](docs/PRIVACY.md) and [Codex evidence](docs/CODEX_EVIDENCE_PACK.md). This local preview is not a public hackathon submission.
+React, TypeScript, Vite and Zod implement the workspace. See [architecture](docs/ARCHITECTURE.md), [limits](docs/FEATURE_INVENTORY.md), [privacy](docs/PRIVACY.md) and [Codex evidence](docs/CODEX_EVIDENCE_PACK.md).

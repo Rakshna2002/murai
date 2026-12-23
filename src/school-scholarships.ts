@@ -7,11 +7,14 @@ export const schoolSources = {
 	tamilNadu: "https://www.bcw.tn.gov.in/sub_page/8",
 	kerala: "https://egrantz.kerala.gov.in/Registration/get_allfaqs",
 	rajasthan:
-		"https://sje.rajasthan.gov.in/scholarship_portal.aspx/Default.aspx?PageID=3448",
+		"https://sje.rajasthan.gov.in/Scholarship_Portal.aspx/Default.aspx?PageID=2204",
 	rajasthanRules:
-		"https://sje.rajasthan.gov.in/siteadmin/Uploads/202402081254549787.pdf#page=6",
+		"https://cms.tn.gov.in/cms_migrated/document/docfiles/postmatric_SC_guidelines.pdf",
 	uttarPradesh: "https://hamirpur.nic.in/backward-welfare-department-2/",
 	uttarPradeshPortal: "https://scholarship.up.gov.in/",
+	telanganaPrematric:
+		"https://telanganaepass.cgg.gov.in/downloads/GO_1_Communicated_Prematric_SC_Welfare.pdf",
+	telanganaPortal: "https://telanganaepass.cgg.gov.in/",
 	nios: "https://rcallahabad.nios.ac.in/faqs.html",
 	niosAdmission: "https://sdmis.nios.ac.in/",
 	ugc: "https://www.ugc.gov.in/pdfnews/0493222_Final-SOP_for_operationalization_of_NCrF_in_HEI.pdf#page=12",
@@ -59,6 +62,7 @@ export const stateNames = [
 export const regionalPortals: Partial<Record<string, string>> = {
 	Kerala: "https://egrantz.kerala.gov.in/",
 	"Tamil Nadu": schoolSources.tamilNadu,
+	Telangana: schoolSources.telanganaPortal,
 	Rajasthan: schoolSources.rajasthan,
 	"Uttar Pradesh": schoolSources.uttarPradeshPortal,
 	Maharashtra: "https://mahadbt.maharashtra.gov.in/",
@@ -77,6 +81,7 @@ type SchoolRoute = {
 	last: number;
 	state?: string;
 	funding?: "Private";
+	sha256?: string;
 	requirement: string;
 	action: string;
 };
@@ -158,6 +163,38 @@ export const schoolRoutes: readonly SchoolRoute[] = [
 		action:
 			"Check the state portal’s current pre-matric timetable and your school’s verification steps.",
 	},
+	{
+		id: "verified-ts-sc-school-v1",
+		name: "Telangana · SC pre-matric scholarship",
+		authority: "Telangana Scheduled Castes Development Department",
+		sourceUrl: schoolSources.telanganaPrematric,
+		portalUrl: schoolSources.telanganaPortal,
+		sourceLabel: "Telangana pre-matric order · Component 1",
+		sha256: "2bddc0bf53deb4d57438cfd9d8a03dbf0731866c291b79548803749925502071",
+		first: 9,
+		last: 10,
+		state: "Telangana",
+		requirement:
+			"For full-time Class IX or X students who meet the SC certificate and income rules. Check the restrictions on duplicate funding and repeat years.",
+		action:
+			"Open Pre-Matric Scholarship Services from the ePASS home page. Ask your school to confirm your route and its verification deadline.",
+	},
+	{
+		id: "verified-ts-occupation-school-v1",
+		name: "Telangana · Pre-matric scholarship for eligible worker families",
+		authority: "Telangana Scheduled Castes Development Department",
+		sourceUrl: schoolSources.telanganaPrematric,
+		portalUrl: schoolSources.telanganaPortal,
+		sourceLabel: "Telangana pre-matric order · Component 2",
+		sha256: "2bddc0bf53deb4d57438cfd9d8a03dbf0731866c291b79548803749925502071",
+		first: 1,
+		last: 10,
+		state: "Telangana",
+		requirement:
+			"For full-time Class I–X students whose parent or guardian works in an occupation listed in the order, such as waste picking. The component has no family income ceiling.",
+		action:
+			"Open Pre-Matric Scholarship Services from ePASS and ask your school who issues the occupation certificate. Keep supporting documents with the school or provider.",
+	},
 ];
 
 export const schoolTemplates: readonly VerifiedTemplate[] = schoolRoutes.map(
@@ -169,6 +206,7 @@ export const schoolTemplates: readonly VerifiedTemplate[] = schoolRoutes.map(
 		overview: route.requirement,
 		sourceUrl: route.sourceUrl,
 		sourceLabel: route.sourceLabel,
+		sha256: route.sha256,
 		sourceReviewedOn: "23 December 2026",
 		portalUrl: route.portalUrl,
 		steps: [

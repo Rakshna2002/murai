@@ -15,6 +15,26 @@ import {
 import { verifiedTemplate } from "./verified-journeys";
 
 const depwd = "verified-depwd-postmatric-v1";
+
+test("Telangana keeps its school funding components and questions distinct", () => {
+	const sc = "verified-ts-sc-school-v1";
+	const occupation = "verified-ts-occupation-school-v1";
+	const ids = (schoolClass: number, state: string) =>
+		findSchoolScholarships(schoolClass, state).map(
+			({ templateId }) => templateId,
+		);
+	expect(ids(5, "Telangana")).toContain(occupation);
+	expect(ids(5, "Telangana")).not.toContain(sc);
+	expect(ids(9, "Telangana")).toEqual(expect.arrayContaining([sc, occupation]));
+	expect(ids(9, "Tamil Nadu")).not.toContain(occupation);
+	expect(eligibilityRules[occupation]?.required).not.toHaveProperty("category");
+	expect(eligibilityRules[occupation]?.required).not.toHaveProperty("income");
+	expect(checkScholarship(occupation, yesAnswers(sc))).toBe("unknown");
+	for (const id of [sc, occupation]) {
+		const template = verifiedTemplate(id);
+		expect(template && library.parse([startVerified(template)])[0].id).toBe(id);
+	}
+});
 vi.mock("../data/scholarship-status.json", async (importOriginal) => {
 	const { default: actual } = await importOriginal<{
 		default: Record<string, unknown>;

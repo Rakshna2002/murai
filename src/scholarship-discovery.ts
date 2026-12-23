@@ -163,6 +163,19 @@ const keralaRoute: Opportunity = {
 	requirements:
 		"Open the applicable category and course component for its current institution, certificate and income rules.",
 };
+const rajasthanCollegeRoute: Opportunity = {
+	templateId: "verified-rj-sc-college-v1",
+	funding: "Government",
+	levels: ["diploma", "undergraduate", "postgraduate"],
+	courseFit:
+		"Rajasthan’s post-matric portal lists eligible higher-study courses and institutions.",
+	requirements:
+		"Check your Rajasthan domicile, accepted Scheduled Caste certificate, course group, institution and income limit.",
+};
+const regionalCollegeRoutes: Partial<Record<string, Opportunity>> = {
+	Kerala: keralaRoute,
+	Rajasthan: rajasthanCollegeRoute,
+};
 const opportunities: readonly Opportunity[] = [
 	{
 		templateId: "verified-csss-v1",
@@ -375,7 +388,9 @@ export function scholarshipOpportunity(id: string) {
 	return (
 		opportunities.find((entry) => entry.templateId === id) ??
 		schoolOpportunities.find((entry) => entry.templateId === id) ??
-		(id === keralaRoute.templateId ? keralaRoute : undefined)
+		Object.values(regionalCollegeRoutes).find(
+			(entry) => entry?.templateId === id,
+		)
 	);
 }
 
@@ -443,8 +458,9 @@ export function findScholarships(
 								)
 							? "undergraduate"
 							: "any";
+	const stateRoute = regionalCollegeRoutes[state];
 	const matches = subject
-		? [...opportunities, ...(state === "Kerala" ? [keralaRoute] : [])].filter(
+		? [...opportunities, ...(stateRoute ? [stateRoute] : [])].filter(
 				(item) =>
 					(!state ||
 						item.templateId !== "verified-mahadbt-dte-ebc-v1" ||

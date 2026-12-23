@@ -8,6 +8,40 @@ const pankhApplications =
 
 export const expandedScholarshipTemplates: readonly VerifiedTemplate[] = [
 	{
+		id: "verified-rj-sc-college-v1",
+		name: "Rajasthan · SC post-matric scholarship for higher study",
+		jurisdiction: "Rajasthan",
+		authority: "Rajasthan Social Justice and Empowerment Department",
+		overview:
+			"For Rajasthan-domiciled students with an SC certificate recognized for the scheme. Check the recognized institution, course group and income rules.",
+		sourceUrl:
+			"https://sje.rajasthan.gov.in/siteadmin/Uploads/202608031618291309.pdf",
+		sourceLabel: "Rajasthan SJE 2026–27 opening order 23066445",
+		sourceReviewedOn: "23 December 2026",
+		sha256: "fabde7a56554e82bf61d554bbea0d25320584c86fdf6c2c0f271a0157b2a1980",
+		portalUrl: "https://sjmsnew.rajasthan.gov.in/scholarship/",
+		steps: [
+			{
+				title: "Confirm your course and Rajasthan eligibility",
+				ref: "Opening order 23066445 · applicant and institution scope",
+				detail:
+					"Confirm your Rajasthan domicile, accepted SC certificate, current income limit and whether the institution and post-matric course qualify. Use the separate school guidance for Classes XI and XII.",
+			},
+			{
+				title: "Prepare documents on the official portal",
+				ref: "Opening order 23066445 · paperless application",
+				detail:
+					"Open the official scholarship portal or Scholarship SJE in Rajasthan SSO. Confirm your institution and course are listed and prepare the evidence shown for your application.",
+			},
+			{
+				title: "Submit during the student application window",
+				ref: "Extension order 25169870 · student deadline",
+				detail:
+					"The 2026–27 extension lists 31 December 2026 for student applications. Check the live portal for later orders and keep your submission reference.",
+			},
+		],
+	},
+	{
 		id: "verified-icar-nts-ug-v1",
 		name: "ICAR National Talent Scholarship · Undergraduate",
 		jurisdiction: "Central",

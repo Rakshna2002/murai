@@ -7,6 +7,27 @@ import {
 	indiaCalendarDay,
 } from "./scholarship-availability";
 
+test("Rajasthan’s higher-study window applies only to the Rajasthan college route", () => {
+	const id = "verified-rj-sc-college-v1";
+	const ids = (state: string) =>
+		findScholarships("BSc Nursing", "any", state).matches.map(
+			({ templateId }) => templateId,
+		);
+	expect(ids("Rajasthan")).toContain(id);
+	expect(ids("Punjab")).not.toContain(id);
+	expect(ids("")).not.toContain(id);
+	expect(applicationStatus(id, "2026-12-23")).toMatchObject({
+		key: "open",
+		url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202610281148279158.pdf",
+	});
+	expect(applicationStatus(id, "2027-01-01").key).toBe("closed");
+	expect(applicationStatus("verified-rj-sc-school-v1", "2026-12-23").key).toBe(
+		"confirm",
+	);
+	const template = verifiedTemplate(id);
+	expect(template && library.parse([startVerified(template)])[0].id).toBe(id);
+});
+
 test("an English nursing goal returns public and private opportunities without technical-only awards", () => {
 	const result = findScholarships("I want to study B.Sc. Nursing");
 	expect(result.subject).toBe("Nursing");

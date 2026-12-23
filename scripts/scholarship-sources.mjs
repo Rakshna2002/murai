@@ -2,22 +2,61 @@ export const sources = {
 	nmmss: {
 		kind: "pdf",
 		url: "https://scholarships.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
+		timeoutMs: 30_000,
+		fallback: {
+			kind: "pdf",
+			url: "https://uat.nsp.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
+			scope:
+				"NSP alternate for the public NMMSS guideline PDF. It does not establish current dates.",
+			timeoutMs: 20_000,
+		},
 	},
 	tamilNaduSchool: {
 		kind: "html",
 		url: "https://www.bcw.tn.gov.in/sub_page/8",
+		fallback: {
+			kind: "html",
+			url: "https://ariyalur.nic.in/departments/bc-mbc-dnc-and-minorities-welfare/",
+			scope: "Official district guidance for the same school fee rules",
+			expectedText: "11th and 12th standards in English medium",
+		},
 	},
 	rajasthanNotices: {
 		kind: "html",
-		url: "https://sje.rajasthan.gov.in/scholarship_portal.aspx/Default.aspx?PageID=3448",
+		url: "https://sje.rajasthan.gov.in/Scholarship_Portal.aspx/Default.aspx?PageID=2204",
+		includeFormContent: true,
+		fallback: {
+			kind: "html",
+			url: "https://scholarship.rajasthan.gov.in/",
+			scope:
+				"Official scheme directory only. Check the SJE notice index manually for orders and dates.",
+			limited: true,
+			expectedText: "SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE",
+			includeFormContent: true,
+			timeoutMs: 25_000,
+			retryTransient: true,
+		},
+	},
+	rajasthanStudentExtension2026: {
+		kind: "pdf",
+		url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202610281148279158.pdf",
 	},
 	rajasthanRules: {
 		kind: "pdf",
-		url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202402081254549787.pdf",
+		url: "https://cms.tn.gov.in/cms_migrated/document/docfiles/postmatric_SC_guidelines.pdf",
+		fallback: {
+			kind: "pdf",
+			url: "https://cdnbbsr.s3waas.gov.in/s3229754d7799160502a143a72f6789927/uploads/2023/02/2023020192.pdf",
+			scope: "Government-hosted copy of the national SC post-matric guidelines",
+		},
 	},
 	uttarPradeshObc: {
 		kind: "html",
 		url: "https://hamirpur.nic.in/backward-welfare-department-2/",
+	},
+	telanganaPrematric: {
+		kind: "pdf",
+		url: "https://telanganaepass.cgg.gov.in/downloads/GO_1_Communicated_Prematric_SC_Welfare.pdf",
 	},
 	nios: {
 		kind: "html",
@@ -91,6 +130,16 @@ export const sources = {
 		url: "https://scholarships.reliancefoundation.org/PG_Scholarship.aspx",
 	},
 };
+
+export const schoolSourceIds = [
+	"nmmss",
+	"tamilNaduSchool",
+	"rajasthanNotices",
+	"rajasthanRules",
+	"uttarPradeshObc",
+	"nios",
+	"niosAdmission",
+];
 
 const technicalTitles = (name) =>
 	["degree", "diploma"].map((level) => `aicte ${name} technical ${level}`);
