@@ -1,5 +1,7 @@
 # Local preview
 
+Improved monitoring for school scholarship sources with a longer NMMSS timeout, diagnostics, and official alternatives for Tamil Nadu and Rajasthan. Corrected the Rajasthan SC guideline citation.
+
 Added school funding search by class and domicile and official return-to-study routes with funding search. Added optional, source-linked eligibility checks kept on the device and opt-in in-app alerts for newly opened matches alongside scholarship follows. The updater now watches official sources for the first school and returning learner routes.
 
 Added optional disability-funding priority, local scholarship follows, and in-app alerts for applications confirmed open by reviewed evidence.

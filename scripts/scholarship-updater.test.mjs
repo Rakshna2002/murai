@@ -19,6 +19,52 @@ const old = {
 	reviewedOn: "2026-12-19",
 };
 const checked = "2026-12-26";
+
+test("records a limited official alternate alongside the prior primary observations", async () => {
+	const primary = { sha256: "last primary snapshot" };
+	const prior = { rajasthanNotices: primary };
+	const id = "rajasthanNotices";
+	const alternateUrl = "https://scholarship.rajasthan.gov.in/";
+	const retrieve = (key, source) => {
+		if (key !== id || source.url !== alternateUrl)
+			throw Object.assign(Error("request ended"), { code: "ABORT_ERR" });
+		return Buffer.from(
+			"<main><h1>Rajasthan scholarship portal</h1><p>Government of Rajasthan official directory of state schemes and responsible departments.</p><p>SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE</p></main>",
+		);
+	};
+	const input = { observations: prior, status: {}, today: checked, retrieve };
+	const result = await monitor(input);
+	expect(result.observations[id]).toMatchObject({
+		...primary,
+		fallback: { url: alternateUrl },
+	});
+	expect(result.status).toEqual({});
+	expect(result.fallbacks[0]).toMatchObject({
+		id,
+		reason: "Request timed out",
+	});
+	expect(formatReviewReport(checked, {}, result)).toContain(
+		"Official scheme directory only",
+	);
+	const repeat = await monitor({ ...input, observations: result.observations });
+	expect(repeat.changes).toEqual([]);
+	const refused = await monitor({
+		...input,
+		retrieve: (key, source) =>
+			Buffer.from(
+				retrieve(key, source)
+					.toString()
+					.replace(
+						"SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE",
+						"Service temporarily unavailable and under maintenance",
+					),
+			),
+	});
+	expect(refused.failures.find((item) => item.id === id)?.alternateReason).toBe(
+		"Expected scheme text missing",
+	);
+	expect(refused.observations[id]).toEqual(primary);
+});
 const only = (html) => (id) => {
 	if (id !== "nsp") throw Error("Provider unavailable");
 	return Buffer.from(html);

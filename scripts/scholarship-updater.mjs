@@ -3,8 +3,17 @@ import { readFile, writeFile, appendFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "parse5";
-import { fetchOfficialSnapshot, htmlText } from "../server/official-intake.ts";
-import { nspTitles, reviewNames, sources } from "./scholarship-sources.mjs";
+import {
+	fetchOfficialSnapshot,
+	htmlText,
+	OfficialSourceError,
+} from "../server/official-intake.ts";
+import {
+	nspTitles,
+	reviewNames,
+	schoolSourceIds,
+	sources,
+} from "./scholarship-sources.mjs";
 
 const statusFile = new URL("../data/scholarship-status.json", import.meta.url);
 const observationsFile = new URL(
@@ -89,12 +98,15 @@ export function readNspListings(html) {
 
 function snapshot(id, source, body) {
 	if (source.kind === "pdf") {
-		if (body.subarray(0, 5).toString() !== "%PDF-") throw Error("Not a PDF");
+		if (body.subarray(0, 5).toString() !== "%PDF-")
+			throw new OfficialSourceError("Not a PDF");
 		return { sha256: digest(body) };
 	}
 	const html = body.toString("utf8");
-	const text = htmlText(html);
-	if (text.length < 120) throw Error("No usable source text");
+	const text = htmlText(html, source.includeFormContent);
+	if (text.length < 120) throw new OfficialSourceError("No usable source text");
+	if (source.expectedText && !clean(text).includes(source.expectedText))
+		throw new OfficialSourceError("Expected scheme text missing");
 	const links = [];
 	for (const node of nodes(parse(html))) {
 		if (node.tagName !== "a") continue;
@@ -122,7 +134,7 @@ function snapshot(id, source, body) {
 	if (id === "nsp") {
 		result.schemes = readNspListings(html);
 		if (!Object.keys(result.schemes).length)
-			throw Error("No dated NSP listings");
+			throw new OfficialSourceError("No dated NSP listings");
 	}
 	if (id === "jindal") {
 		result.rolling =
@@ -131,6 +143,35 @@ function snapshot(id, source, body) {
 			);
 	}
 	return result;
+}
+
+function failureReason(error) {
+	if (error instanceof OfficialSourceError) return error.message;
+	switch (error?.code) {
+		case "ABORT_ERR":
+		case "ETIMEDOUT":
+			return "Request timed out";
+		case "ENOTFOUND":
+		case "EAI_AGAIN":
+			return "DNS lookup failed";
+		case "UNABLE_TO_VERIFY_LEAF_SIGNATURE":
+		case "CERT_HAS_EXPIRED":
+		case "ERR_TLS_CERT_ALTNAME_INVALID":
+			return "TLS certificate verification failed";
+		default:
+			return "Source unavailable";
+	}
+}
+
+function schoolSourceResults(result) {
+	return schoolSourceIds.map((id) => ({
+		id,
+		state: result.checked.includes(id)
+			? "primary"
+			: result.fallbacks.some((item) => item.id === id)
+				? "alternate"
+				: "unavailable",
+	}));
 }
 
 function sameWindow(left, right) {
@@ -191,11 +232,15 @@ export async function monitor({ observations, status, today, retrieve }) {
 	const nextStatus = { ...status };
 	const changes = [];
 	const failures = [];
+	const fallbacks = [];
+	const checked = [];
 	const reviewNeeded = [];
 	for (const [id, source] of Object.entries(sources)) {
 		try {
 			const observed = snapshot(id, source, await retrieve(id, source));
-			if (JSON.stringify(observed) !== JSON.stringify(observations[id])) {
+			const { fallback, ...prior } = observations[id] ?? {};
+			checked.push(id);
+			if (JSON.stringify(observed) !== JSON.stringify(prior)) {
 				const listings = observed.schemes
 					? compareNspListings(
 							observations[id]?.schemes ?? {},
@@ -203,7 +248,10 @@ export async function monitor({ observations, status, today, retrieve }) {
 						)
 					: undefined;
 				changes.push({ id, listings, url: source.url });
-				nextObservations[id] = observed;
+				nextObservations[id] = {
+					...observed,
+					...(fallback ? { fallback } : {}),
+				};
 			}
 			if (id === "nsp") {
 				for (const [template, titles] of Object.entries(nspTitles)) {
@@ -242,8 +290,41 @@ export async function monitor({ observations, status, today, retrieve }) {
 					});
 				}
 			}
-		} catch {
-			failures.push({ id, url: source.url });
+		} catch (error) {
+			const reason = failureReason(error);
+			const alternate = source.fallback;
+			if (alternate) {
+				try {
+					const observed = snapshot(
+						id,
+						alternate,
+						await retrieve(id, alternate),
+					);
+					const fallback = { url: alternate.url, ...observed };
+					const prior = observations[id] ?? {};
+					fallbacks.push({
+						id,
+						url: alternate.url,
+						primary: source.url,
+						scope: alternate.scope,
+						reason,
+					});
+					if (JSON.stringify(fallback) !== JSON.stringify(prior.fallback)) {
+						changes.push({ id, url: alternate.url });
+						nextObservations[id] = { ...prior, fallback };
+					}
+					continue;
+				} catch (alternateError) {
+					failures.push({
+						id,
+						url: source.url,
+						reason,
+						alternateReason: failureReason(alternateError),
+					});
+					continue;
+				}
+			}
+			failures.push({ id, url: source.url, reason });
 		}
 	}
 	return {
@@ -251,6 +332,8 @@ export async function monitor({ observations, status, today, retrieve }) {
 		status: nextStatus,
 		changes,
 		failures,
+		fallbacks,
+		checked,
 		reviewNeeded,
 	};
 }
@@ -301,6 +384,21 @@ export function formatReviewReport(today, priorStatus, result) {
 		`- Changed sources: ${result.changes.length}`,
 		`- Proposed availability changes: ${modified.length}`,
 		"",
+		"### School and returning learner sources",
+		"",
+		...schoolSourceResults(result).map(
+			({ id, state }) => `- [${id}](${sources[id].url}) · ${state}`,
+		),
+		"",
+		"### Official alternates used",
+		"",
+		...(result.fallbacks.length
+			? result.fallbacks.map(
+					({ id, url, primary, scope, reason }) =>
+						`- [${id}](${url}) · [Primary source](${primary}) could not be read (${reason}). ${scope}`,
+				)
+			: ["None."]),
+		"",
 		"### Availability to review",
 		"",
 		...(modified.length
@@ -337,8 +435,8 @@ export function formatReviewReport(today, priorStatus, result) {
 							`- **${reviewNames[id] ?? id}** · ${issue} · [Official source](${url})`,
 					),
 					...result.failures.map(
-						({ id, url }) =>
-							`- [${id}](${url}) · Source unavailable. Prior evidence retained.`,
+						({ id, url, reason, alternateReason }) =>
+							`- [${id}](${url}) · ${reason}.${alternateReason ? ` Alternate: ${alternateReason}.` : ""} Prior evidence retained.`,
 					),
 				]
 			: ["None."]),
@@ -361,7 +459,12 @@ export async function run(args) {
 	const retrieve = fixturePath
 		? (id) => readFile(join(fixturePath, id))
 		: async (_id, source) =>
-				(await fetchOfficialSnapshot(source, AbortSignal.timeout(12000))).body;
+				(
+					await fetchOfficialSnapshot(
+						source,
+						AbortSignal.timeout(source.timeoutMs ?? 12_000),
+					)
+				).body;
 	const result = await monitor({ observations, status, today, retrieve });
 	const summary = formatReviewReport(today, status, result);
 	process.stdout.write(summary);
@@ -369,6 +472,13 @@ export async function run(args) {
 		await appendFile(process.env.GITHUB_STEP_SUMMARY, summary, "utf8");
 	if (result.failures.length === Object.keys(sources).length)
 		throw Error("Every source check failed");
+	if (
+		args.includes("--require-school-sources") &&
+		schoolSourceResults(result).some(({ state }) => state === "unavailable")
+	)
+		throw Error(
+			"One or more school or returning learner sources are unavailable",
+		);
 	if (args.includes("--write")) {
 		if (json(result.observations) !== json(observations))
 			await writeFile(observationsFile, json(result.observations));

@@ -84,7 +84,7 @@ export const eligibilityRules: Readonly<Partial<Record<string, RuleSet>>> = {
 			"Examination-fee reimbursement depends on the medium and community. For the published BC English-medium route the parental income ceiling is ₹2.5 lakh. See the department’s separate MBC, DNC and Tamil-medium provisions.",
 	},
 	"verified-rj-sc-school-v1": {
-		version: "2023-guidelines-v1",
+		version: "sc-guidelines-v2",
 		url: schoolSources.rajasthanRules,
 		label: "SC post-matric guidelines · course groups and eligibility",
 		required: {

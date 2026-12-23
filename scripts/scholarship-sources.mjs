@@ -2,18 +2,38 @@ export const sources = {
 	nmmss: {
 		kind: "pdf",
 		url: "https://scholarships.gov.in/public/schemeGuidelines/NMMSSGuidelines.pdf",
+		timeoutMs: 30_000,
 	},
 	tamilNaduSchool: {
 		kind: "html",
 		url: "https://www.bcw.tn.gov.in/sub_page/8",
+		fallback: {
+			kind: "html",
+			url: "https://ariyalur.nic.in/departments/bc-mbc-dnc-and-minorities-welfare/",
+			scope: "Official district guidance for the same school fee rules",
+			expectedText: "11th and 12th standards in English medium",
+		},
 	},
 	rajasthanNotices: {
 		kind: "html",
 		url: "https://sje.rajasthan.gov.in/scholarship_portal.aspx/Default.aspx?PageID=3448",
+		includeFormContent: true,
+		fallback: {
+			kind: "html",
+			url: "https://scholarship.rajasthan.gov.in/",
+			scope:
+				"Official scheme directory only. Check the SJE notice index manually for orders and dates.",
+			expectedText: "SCHEME OF POST METRIC SCHOLARSHIP FOR THE SCHEDULE CASTE",
+		},
 	},
 	rajasthanRules: {
 		kind: "pdf",
-		url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202402081254549787.pdf",
+		url: "https://cms.tn.gov.in/cms_migrated/document/docfiles/postmatric_SC_guidelines.pdf",
+		fallback: {
+			kind: "pdf",
+			url: "https://sje.rajasthan.gov.in/siteadmin/Uploads/202112101717026729.pdf",
+			scope: "Rajasthan SJE copy of the national SC post-matric guidelines",
+		},
 	},
 	uttarPradeshObc: {
 		kind: "html",
@@ -91,6 +111,16 @@ export const sources = {
 		url: "https://scholarships.reliancefoundation.org/PG_Scholarship.aspx",
 	},
 };
+
+export const schoolSourceIds = [
+	"nmmss",
+	"tamilNaduSchool",
+	"rajasthanNotices",
+	"rajasthanRules",
+	"uttarPradeshObc",
+	"nios",
+	"niosAdmission",
+];
 
 const technicalTitles = (name) =>
 	["degree", "diploma"].map((level) => `aicte ${name} technical ${level}`);

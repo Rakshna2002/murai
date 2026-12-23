@@ -38,7 +38,7 @@ const blocks = new Set([
 ]);
 type Node = DefaultTreeAdapterTypes.Node;
 type Element = DefaultTreeAdapterTypes.Element;
-export function htmlText(html: string) {
+export function htmlText(html: string, includeFormContent = false) {
 	const document = parse(html, { scriptingEnabled: false });
 	const stack: Node[] = [document];
 	let root: Node | undefined;
@@ -68,7 +68,7 @@ export function htmlText(html: string) {
 		if ("tagName" in node) {
 			const { tagName, attrs } = node as Element;
 			if (
-				hidden.has(tagName) ||
+				(hidden.has(tagName) && !(includeFormContent && tagName === "form")) ||
 				attrs.some(
 					({ name, value }) =>
 						name === "hidden" || (name === "aria-hidden" && value === "true"),

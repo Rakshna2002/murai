@@ -20,4 +20,6 @@ Discovery validation now includes sample learner goals, keyboard search and reco
 
 Discovery now has school and return-to-study routes, with national sources and an initial school route in Tamil Nadu, Kerala, Rajasthan and Uttar Pradesh. Optional scheme checks and both alert types run on the device. Next, extend the state and union territory catalog, confirm dated student windows for state routes, add complete current-cycle checks for more funding match alerts and evaluate the wording with learners.
 
+The updater reports individual school-source checks and distinguishes primary sources from official alternatives. Rajasthan SJE orders still require manual review when its notice index is unavailable.
+
 The account phase has a configured-web preview of email-code sign-in, private progress copying and restore previews. A staging project, real delivery and isolation smoke tests, and self-serve account identity deletion remain open. [Account setup and verification](ACCOUNT_PROGRESS.md)

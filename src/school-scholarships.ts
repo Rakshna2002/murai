@@ -9,7 +9,7 @@ export const schoolSources = {
 	rajasthan:
 		"https://sje.rajasthan.gov.in/scholarship_portal.aspx/Default.aspx?PageID=3448",
 	rajasthanRules:
-		"https://sje.rajasthan.gov.in/siteadmin/Uploads/202402081254549787.pdf#page=6",
+		"https://cms.tn.gov.in/cms_migrated/document/docfiles/postmatric_SC_guidelines.pdf",
 	uttarPradesh: "https://hamirpur.nic.in/backward-welfare-department-2/",
 	uttarPradeshPortal: "https://scholarship.up.gov.in/",
 	nios: "https://rcallahabad.nios.ac.in/faqs.html",
