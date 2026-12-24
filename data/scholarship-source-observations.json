@@ -15,7 +15,7 @@
 		"sha256": "d20e7e39dc90cdbfdd856bff4f1d2b29ba91da78f28036d68f97d763698b50c9"
 	},
 	"jindal": {
-		"sha256": "714b0d6578decb34a0b3ae38b714ae2f9bd60fb3511a0841a82fe3f11f0e4a7d",
+		"sha256": "1a92cbde1bf9340ee93384dda04e041c93033e748e114da36575fd12baad208c",
 		"rolling": true
 	},
 	"kerala": {
@@ -29,6 +29,15 @@
 	},
 	"nec": {
 		"sha256": "e775f6a088f83a09e81d629290b1a2bbc4f2f91c382c38f8cb473d987736e662"
+	},
+	"nios": {
+		"sha256": "7c3aa18b85aa8265bc0b36cd2f17835c909f941d4dcdeb2cf9244fbdade145c9"
+	},
+	"niosAdmission": {
+		"sha256": "65ee94383af3a2e4fd59dccb7817eae64447255eaf13f90eefa69e01923bc17c"
+	},
+	"nmmss": {
+		"sha256": "f4b231cdd472fe724f3ee27fce1135892fb1e3bf7704539bc393a7cb93127fbd"
 	},
 	"nsp": {
 		"sha256": "46f8040706105d1cc7662d823ae054ced8ef5353f7fc13a6ba89b7d957f75d4d",
@@ -188,13 +197,34 @@
 	"pankh": {
 		"sha256": "5c3194b00567ea959297210c58c4a546d1c20d634cae6d959813fef38960c59e"
 	},
+	"rajasthanNotices": {
+		"fallback": {
+			"url": "https://scholarship.rajasthan.gov.in/",
+			"sha256": "0c1892a199ae24855ef880b07740f387419d6621568b699b8e66a39da0e0a5bd"
+		}
+	},
+	"rajasthanRules": {
+		"fallback": {
+			"url": "https://cdnbbsr.s3waas.gov.in/s3229754d7799160502a143a72f6789927/uploads/2023/02/2023020192.pdf",
+			"sha256": "c9b1e3fadb684cd92fbd70782307d5343d9703cd66ab18e53d76baa01fe42d4f"
+		}
+	},
 	"reliance": {
-		"sha256": "6fe3d48b50516d418685e8bee82ae15858ededcd4c75cdcc05e6f1942cb593ab"
+		"sha256": "78e562751754884a24d6d06f458fb709380ff6f150826d588af9903759c74de7"
 	},
 	"swanath": {
 		"sha256": "97388939821559fe7bbb3f24d6620e36be8afefafc4383a361aaa3e5e1a68613"
 	},
+	"tamilNaduSchool": {
+		"fallback": {
+			"url": "https://ariyalur.nic.in/departments/bc-mbc-dnc-and-minorities-welfare/",
+			"sha256": "423042c63f2f9058a1376d58d840dea4748dd994199b89b767b23796f506e005"
+		}
+	},
 	"ugc": {
-		"sha256": "50098cccc7ff1c85129b2911a00d38b5a812b526adb0c49ef3cda47c18dbe0a5"
+		"sha256": "3770d7c3a1f1c18050ebbafc1cb71d9db58fad18ede9e09a54ba371ceaf42a15"
+	},
+	"uttarPradeshObc": {
+		"sha256": "8d7310750df02ac7c3552baff016f81fe0a9edc74c4bb40b55372b2b6a19a243"
 	}
 }
