@@ -1,5 +1,7 @@
 # Local preview
 
+Added Ishan Uday for eligible Northeast-domiciled undergraduates, with a source-linked journey and the reviewed 2026–27 student window.
+
 Added GitHub validation for all pull requests, covering lint, tests and the build.
 
 Added self-serve deletion for configured accounts. The server verifies the caller and removes the sign-in and cloud progress. Device journeys remain available. Verified sign-in, restore and account isolation through deletion in staging.

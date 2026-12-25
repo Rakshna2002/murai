@@ -75,6 +75,26 @@ const only = (html) => (id) => {
 	return Buffer.from(html);
 };
 
+test("updates Ishan Uday from its named NSP student listing", async () => {
+	const id = "verified-ishan-uday-v1";
+	const html = row(
+		"Ishan Uday Special Scholarship Scheme For NER (Merit Based Scheme)",
+		"31-12-2026",
+		"16-09-2026",
+	);
+	const result = await monitor({
+		observations: {},
+		status: { [id]: old },
+		today: checked,
+		retrieve: only(html),
+	});
+	expect(result.status[id]).toEqual({
+		...old,
+		starts: "2026-09-16",
+		reviewedOn: checked,
+	});
+});
+
 test("parses actual student periods separately from institution deadlines and rejects invalid dates", () => {
 	const listings = readNspListings(
 		row(csss, "31-12-2026") + row("Invalid entry", "31-02-2027"),

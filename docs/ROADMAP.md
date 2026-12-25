@@ -23,7 +23,9 @@ The updater reports individual school-source checks and distinguishes primary so
 
 Rajasthan’s 2026–27 higher-study route now has a reviewed student application window separate from school funding. Telangana school discovery covers both components of the pre-matric order. Confirm current Telangana intake dates before showing an open window.
 
-The account phase has an opt-in preview of email-code sign-in, private progress copying and restore. The hosted staging check passed for sign-in, restore, isolation and self-serve deletion with two disposable accounts. Review the identity-deletion PR and verify the production configuration before enabling accounts for learners. [Account setup and verification](ACCOUNT_PROGRESS.md) · [Account deletion PR](https://github.com/Rakshna2002/murai/pull/9)
+The account phase has an opt-in preview of email-code sign-in, private progress copying and restore. The hosted staging check passed for sign-in, restore, isolation and self-serve deletion with two disposable accounts. The identity-deletion PR passed GitHub validation and merged. Verify the production configuration before enabling accounts for learners. [Account setup and verification](ACCOUNT_PROGRESS.md) · [Account deletion PR](https://github.com/Rakshna2002/murai/pull/9)
+
+The next coverage batch adds Ishan Uday for Northeast-domiciled undergraduates. The updater checks the UGC FAQ and the named NSP student window. Continue with reviewed state and private funding routes.
 
 ## English guest pilot
 
@@ -36,6 +38,6 @@ The goal is a shareable preview that covers search, evidence, an application jou
 | Day 3 · Vertical | Run three to five short learner sessions and fix blockers in search, deadline comprehension and journey recovery. | Session notes record what participants could do independently. Any unresolved issue is recorded with its scope. [Session guide](DISCOVERY_LEARNER_TEST.md) |
 | Day 4 · Horizontal | Repeat release checks after fixes and prepare the guest preview link, evidence and demo handoff. | The preview passes an HTTPS guest smoke test, source audit and phone accessibility walkthrough. |
 
-After the pilot, prioritize account deletion review and production configuration before enabling accounts for learners. Expand verified state and private funding by course and class in reviewed batches. Localization, cross-device alerts and additional process domains are later work.
+After the pilot, verify production configuration before enabling accounts for learners. Expand verified state and private funding by course and class in reviewed batches. Localization, cross-device alerts and additional process domains are later work.
 
 Every pull request runs lint, tests and the build on GitHub. Live account tests still use the isolated staging project.

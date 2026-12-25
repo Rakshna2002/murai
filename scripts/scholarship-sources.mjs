@@ -70,6 +70,10 @@ export const sources = {
 		kind: "pdf",
 		url: "https://scholarships.gov.in/public/schemeGuidelines/NEC_1234_G.pdf",
 	},
+	ishanUday: {
+		kind: "pdf",
+		url: "https://scholarships.gov.in/public/FAQ/FAQ_Ishanuday.pdf?v=1",
+	},
 	mahadbt: {
 		kind: "html",
 		url: "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C",
@@ -145,6 +149,7 @@ const technicalTitles = (name) =>
 	["degree", "diploma"].map((level) => `aicte ${name} technical ${level}`);
 
 export const nspTitles = {
+	"verified-ishan-uday-v1": ["ishan uday special scholarship scheme for ner"],
 	"verified-icar-nts-ug-v1": ["icar national talent scholarship nts ug"],
 	"verified-depwd-postmatric-v1": [
 		"post matric scholarship for students with disabilities",
@@ -163,6 +168,7 @@ export const nspTitles = {
 };
 
 export const reviewNames = {
+	"verified-ishan-uday-v1": "Ishan Uday Special Scholarship · Undergraduate",
 	"verified-icar-nts-ug-v1": "ICAR National Talent Scholarship · Undergraduate",
 	"verified-depwd-postmatric-v1":
 		"Post-Matric Scholarship for Students with Disabilities",
