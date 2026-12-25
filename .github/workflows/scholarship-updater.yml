@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
+    inputs:
+      verify_school_sources:
+        description: Check the seven new sources without writing changes
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/scholarship-updater.yml'
@@ -19,7 +24,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && (inputs.verify_school_sources || github.ref_name != github.event.repository.default_branch) && 'windows-latest' || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -32,9 +37,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
+      - name: Verify school and returning learner sources
+        if: github.event_name == 'workflow_dispatch' && (inputs.verify_school_sources || github.ref_name != github.event.repository.default_branch)
+        run: node scripts/scholarship-updater.mjs --require-school-sources
 
   propose:
-    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    if: github.event_name != 'pull_request' && !inputs.verify_school_sources && github.ref_name == github.event.repository.default_branch
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -1,3 +1,5 @@
+import { schoolRoutes } from "./school-scholarships";
+
 export type StudyLevel =
 	"any" | "diploma" | "undergraduate" | "postgraduate" | "doctoral";
 export type Funding = "Government" | "Private";
@@ -129,9 +131,10 @@ const subjects = [
 ] as const;
 type Subject = (typeof subjects)[number]["name"];
 
-type Opportunity = {
+export type Opportunity = {
 	templateId: string;
 	funding: Funding;
+	disabilityFunding?: true;
 	levels: readonly Exclude<StudyLevel, "any">[];
 	subjects?: readonly Subject[];
 	diplomaSubjects?: readonly Subject[];
@@ -141,6 +144,37 @@ type Opportunity = {
 	requirements: string;
 	availabilityContext?: string;
 	windowPurpose?: "award-paperwork";
+};
+const schoolOpportunities: readonly Opportunity[] = schoolRoutes.map(
+	(route) => ({
+		templateId: route.id,
+		funding: route.funding ?? "Government",
+		levels: [],
+		courseFit: `Published school route for Classes ${route.first}–${route.last}.`,
+		requirements: route.requirement,
+	}),
+);
+const keralaRoute: Opportunity = {
+	templateId: "verified-kerala-v1",
+	funding: "Government",
+	levels: ["diploma", "undergraduate", "postgraduate", "doctoral"],
+	courseFit:
+		"Kerala’s e-grantz post-matric portal covers multiple components from Class XI onward.",
+	requirements:
+		"Open the applicable category and course component for its current institution, certificate and income rules.",
+};
+const rajasthanCollegeRoute: Opportunity = {
+	templateId: "verified-rj-sc-college-v1",
+	funding: "Government",
+	levels: ["diploma", "undergraduate", "postgraduate"],
+	courseFit:
+		"Rajasthan’s post-matric portal lists eligible higher-study courses and institutions.",
+	requirements:
+		"Check your Rajasthan domicile, accepted Scheduled Caste certificate, course group, institution and income limit.",
+};
+const regionalCollegeRoutes: Partial<Record<string, Opportunity>> = {
+	Kerala: keralaRoute,
+	Rajasthan: rajasthanCollegeRoute,
 };
 const opportunities: readonly Opportunity[] = [
 	{
@@ -193,6 +227,7 @@ const opportunities: readonly Opportunity[] = [
 	{
 		templateId: "verified-saksham-v1",
 		funding: "Government",
+		disabilityFunding: true,
 		levels: ["diploma", "undergraduate"],
 		subjects: ["Engineering", "Computer science"],
 		courseFit:
@@ -290,6 +325,7 @@ const opportunities: readonly Opportunity[] = [
 	{
 		templateId: "verified-depwd-postmatric-v1",
 		funding: "Government",
+		disabilityFunding: true,
 		levels: ["diploma", "undergraduate", "postgraduate"],
 		courseFit:
 			"The post-matric scheme covers eligible diploma, undergraduate and postgraduate study.",
@@ -348,6 +384,36 @@ const opportunities: readonly Opportunity[] = [
 	},
 ];
 
+export function scholarshipOpportunity(id: string) {
+	return (
+		opportunities.find((entry) => entry.templateId === id) ??
+		schoolOpportunities.find((entry) => entry.templateId === id) ??
+		Object.values(regionalCollegeRoutes).find(
+			(entry) => entry?.templateId === id,
+		)
+	);
+}
+
+export function findSchoolScholarships(schoolClass: number, state: string) {
+	const relevant = schoolRoutes.filter(
+		(route) =>
+			schoolClass >= route.first &&
+			schoolClass <= route.last &&
+			(!route.state || route.state === state),
+	);
+	const existing =
+		schoolClass >= 11
+			? [
+					"verified-depwd-postmatric-v1",
+					...(state === "Kerala" ? ["verified-kerala-v1"] : []),
+				]
+			: [];
+	return [...relevant.map((route) => route.id), ...existing].flatMap((id) => {
+		const entry = scholarshipOpportunity(id);
+		return entry ? [entry] : [];
+	});
+}
+
 function normalize(text: string) {
 	return text
 		.toLowerCase()
@@ -359,7 +425,11 @@ function normalize(text: string) {
 		.replace(/\bb a llb\b/g, "ba llb");
 }
 
-export function findScholarships(goal: string, preferred: StudyLevel = "any") {
+export function findScholarships(
+	goal: string,
+	preferred: StudyLevel = "any",
+	state = "",
+) {
 	const query = normalize(goal);
 	const has = (alias: string) => ` ${query} `.includes(` ${alias} `);
 	let subject: Subject | undefined;
@@ -388,9 +458,13 @@ export function findScholarships(goal: string, preferred: StudyLevel = "any") {
 								)
 							? "undergraduate"
 							: "any";
+	const stateRoute = regionalCollegeRoutes[state];
 	const matches = subject
-		? opportunities.filter(
+		? [...opportunities, ...(stateRoute ? [stateRoute] : [])].filter(
 				(item) =>
+					(!state ||
+						item.templateId !== "verified-mahadbt-dte-ebc-v1" ||
+						state === "Maharashtra") &&
 					(!item.subjects ||
 						item.subjects.includes(subject) ||
 						((level === "any" || level === "diploma") &&

@@ -3,9 +3,13 @@ import { preview } from "vite";
 import { mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 mkdirSync("screens", { recursive: true });
-const server = await preview({
-	preview: { host: "127.0.0.1", port: 4188, strictPort: true },
-});
+const releaseUrl = process.env.MURAI_E2E_URL;
+const guestUrl = releaseUrl || "http://127.0.0.1:4188";
+const server = releaseUrl
+	? undefined
+	: await preview({
+			preview: { host: "127.0.0.1", port: 4188, strictPort: true },
+		});
 const browser = await chromium.launch({ channel: "msedge" });
 try {
 	const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -13,7 +17,7 @@ try {
 	const errors = [];
 	page.on("pageerror", (err) => errors.push(err.message));
 	const go = async () => {
-		await page.goto("http://127.0.0.1:4188");
+		await page.goto(guestUrl);
 		await page.locator("h1").waitFor();
 		await page.evaluate(() => document.fonts.ready);
 	};
@@ -161,7 +165,7 @@ try {
 		viewport: { width: 390, height: 844 },
 	});
 	await guides.clock.setFixedTime(new Date("2026-12-20T09:00:00Z"));
-	await guides.goto("http://127.0.0.1:4188");
+	await guides.goto(guestUrl);
 	const guideButton = (name) =>
 		guides.getByRole("button", { name, exact: true }).click();
 	const browseGuides = async () => {
@@ -364,8 +368,204 @@ try {
 	await guides
 		.getByRole("heading", { name: "North Eastern Council Merit Scholarship" })
 		.waitFor();
+	await guides.getByLabel("Study level").selectOption("any");
+	await validationGoal.fill("BSc Nursing");
+	await validationGoal.press("Enter");
+	await guides
+		.getByRole("checkbox", {
+			name: "Prioritize scholarships for students with disabilities",
+		})
+		.check();
+	const disabilityScholarship =
+		"Post-Matric Scholarship for Students with Disabilities";
+	assert.equal(
+		await guides.getByRole("article").first().getByRole("heading").innerText(),
+		disabilityScholarship,
+	);
+	await guides.getByText("6 matches for Nursing · undergraduate.").waitFor();
+	await guideButton(`Follow ${disabilityScholarship}`);
+	await guides
+		.getByRole("button", { name: `Unfollow ${disabilityScholarship}` })
+		.waitFor();
+	await guides.reload();
+	await guideButton("Scholarship alerts · 1 open");
+	await guides.getByRole("heading", { name: disabilityScholarship }).waitFor();
+	assert.equal(
+		await guides
+			.getByRole("link", { name: "Check application dates" })
+			.getAttribute("href"),
+		"https://scholarships.gov.in/All-Scholarships",
+	);
+	await guides.clock.setFixedTime(new Date("2027-01-01T09:00:00Z"));
+	await guides.reload();
+	await guideButton("Scholarship alerts");
+	await guides.getByText("Listed window closed", { exact: true }).waitFor();
+	await guideButton(`Unfollow ${disabilityScholarship}`);
+	await guides
+		.getByText(/Follow a scholarship from your search results/)
+		.waitFor();
+	await guides.keyboard.press("Escape");
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	const homeState = guides.getByLabel("Domicile state or union territory");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Current or planned class").selectOption("11");
+	await guides
+		.getByRole("button", { name: "Show school funding" })
+		.press("Enter");
+	const rajasthan = guides
+		.getByRole("article")
+		.filter({ hasText: "Rajasthan · SC post-matric scholarship" });
+	await rajasthan.getByText("Check published requirements").press("Enter");
+	await rajasthan.getByText("Check this condition", { exact: true }).waitFor();
+	const category = rajasthan.getByLabel(/Scheduled Caste certificate/);
+	await category.selectOption("yes");
+	await category
+		.locator('option[value="yes"]:checked')
+		.waitFor({ state: "attached" });
+	await homeState.selectOption("Tamil Nadu");
+	await guides.getByRole("heading", { name: /Tamil Nadu · BC/ }).waitFor();
+	await rajasthan.waitFor({ state: "detached" });
+	await homeState.selectOption("Punjab");
+	await guides
+		.getByRole("heading", { name: "HDFC Bank Parivartan ECSS · School" })
+		.waitFor();
+	await guides.getByText(/State-specific options are limited/).waitFor();
+	await guides
+		.getByLabel("What are you looking for?")
+		.selectOption("returning");
+	await guides.getByLabel("Where did you stop?").selectOption("exams");
+	await guides
+		.getByRole("heading", { name: "Your next step back to study" })
+		.waitFor();
+	await guides
+		.getByRole("link", { name: /NIOS readmission and credit transfer/ })
+		.waitFor();
+	await guides.getByRole("dialog").evaluate(async (dialog) => {
+		await document.fonts.ready;
+		await Promise.all(
+			dialog.getAnimations().map((animation) => animation.finished),
+		);
+	});
+	await guides.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+	assert.deepEqual(
+		await guides.evaluate(async () =>
+			(await window.axe.run()).violations.map(({ id, nodes }) => ({
+				id,
+				targets: nodes.map(({ target }) => target),
+			})),
+		),
+		[],
+	);
+	await guides.screenshot({ path: "screens/return-to-study.png" });
+	await guides.keyboard.press("Escape");
+	await guideButton("Scholarship alerts");
+	const optInName = "Show alerts for new scholarships matching my answers";
+	const optIn = guides.getByRole("checkbox", { name: optInName });
+	await optIn.check();
+	await guides.getByRole("heading", { name: "New matches" }).waitFor();
+	const readyAlertToggle = guides.locator(
+		'input[aria-describedby="matching-alert-privacy"]:enabled',
+	);
+	await readyAlertToggle.waitFor();
+	await guides.reload();
+	await guideButton("Scholarship alerts");
+	await guides.getByRole("heading", { name: "New matches" }).waitFor();
+	assert.equal(await optIn.isChecked(), true);
+	await guides.keyboard.press("Escape");
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Current or planned class").selectOption("11");
+	await guideButton("Show school funding");
+	await rajasthan.getByText("Check published requirements").press("Enter");
+	assert.equal(await category.inputValue(), "yes");
+	await guides.keyboard.press("Escape");
+	await guideButton("Scholarship alerts");
+	await guideButton("Clear saved eligibility answers");
+	await guides
+		.getByRole("heading", { name: "New matches" })
+		.waitFor({ state: "detached" });
+	await readyAlertToggle.waitFor();
+	await guides.reload();
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Current or planned class").selectOption("11");
+	await guideButton("Show school funding");
+	await rajasthan.getByText("Check published requirements").press("Enter");
+	assert.equal(await category.inputValue(), "");
+	await guideButton("Start Rajasthan · SC post-matric scholarship");
+	await guides
+		.getByRole("heading", { name: "Check the requirements for your class" })
+		.waitFor();
+	await guides.clock.setFixedTime(new Date("2026-12-23T09:00:00Z"));
+	await guideButton("Find scholarships");
+	await homeState.selectOption("Rajasthan");
+	await guides.getByLabel("Career or program").fill("BSc Nursing");
+	await guideButton("Search scholarships");
+	const collegeRoute = guides.getByRole("article").filter({
+		hasText: "Rajasthan · SC post-matric scholarship for higher study",
+	});
+	await collegeRoute.getByText("Open", { exact: true }).waitFor();
+	assert.equal(
+		await collegeRoute
+			.getByRole("link", { name: /Application status source/ })
+			.getAttribute("href"),
+		"https://sje.rajasthan.gov.in/siteadmin/Uploads/202610281148279158.pdf",
+	);
+	await collegeRoute
+		.getByRole("button", {
+			name: "Start Rajasthan · SC post-matric scholarship for higher study",
+		})
+		.press("Enter");
+	await guides
+		.getByRole("heading", {
+			name: "Confirm your course and Rajasthan eligibility",
+		})
+		.waitFor();
+	await guideButton("Find scholarships");
+	await guides.getByLabel("What are you looking for?").selectOption("school");
+	await homeState.selectOption("Telangana");
+	await guides.getByLabel("Current or planned class").selectOption("5");
+	await guideButton("Show school funding");
+	const workerRoute = guides.getByRole("article").filter({
+		hasText: "Telangana · Pre-matric scholarship for eligible worker families",
+	});
+	await workerRoute.getByText("Check published requirements").press("Enter");
+	await workerRoute.getByLabel(/occupation listed under Component 2/).waitFor();
+	assert.equal(
+		await workerRoute
+			.getByLabel(/annual income|Scheduled Caste certificate/)
+			.count(),
+		0,
+	);
+	assert.equal(
+		await guides
+			.getByRole("heading", { name: "Telangana · SC pre-matric scholarship" })
+			.count(),
+		0,
+	);
+	await workerRoute
+		.getByRole("button", { name: /^Start Telangana/ })
+		.press("Enter");
+	await guides
+		.getByRole("heading", { name: "Check the requirements for your class" })
+		.waitFor();
+	assert.equal(
+		await guides
+			.getByRole("link", { name: "Open official portal" })
+			.getAttribute("href"),
+		"https://telanganaepass.cgg.gov.in/",
+	);
 	console.log(
-		"Scholarship discovery, goal spelling, filter recovery, source link and saved journey passed",
+		"Rajasthan higher-study dates and Telangana school component checks passed",
+	);
+	console.log(
+		"School and returning learner routes, local eligibility, and alert controls passed",
+	);
+	console.log(
+		"Scholarship discovery, disability priority, local follows and dated alerts passed",
 	);
 	await guides.close();
 	console.log(
@@ -404,7 +604,7 @@ try {
 	const intake = await browser.newPage({
 		viewport: { width: 390, height: 844 },
 	});
-	await intake.goto("http://127.0.0.1:4188");
+	await intake.goto(guestUrl);
 	const command = (name) =>
 		intake.getByRole("button", { name, exact: true }).click();
 	const openIntake = async (type) => {
@@ -560,7 +760,9 @@ try {
 	}
 	if (!process.env.VITE_OLLAMA_MODEL) {
 		const offline = await browser.newPage();
-		await offline.goto(new URL("./Murai.html", import.meta.url).href);
+		await offline.goto(
+			new URL("./Murai.html", releaseUrl || import.meta.url).href,
+		);
 		await offline
 			.getByRole("heading", { name: "Gather documents" })
 			.waitFor({ timeout: 3500 });
@@ -583,5 +785,5 @@ try {
 	}
 } finally {
 	await browser.close();
-	await server.close();
+	await server?.close();
 }

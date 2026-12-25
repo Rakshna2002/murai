@@ -38,6 +38,13 @@ test("extracts main plain text without scripts or hidden and surrounding UI cont
 	expect(htmlText(html)).toBe("Apply\nSubmit the form.");
 });
 
+test("registered notices can retain a table inside an ASP.NET form without including controls", () => {
+	const html =
+		'<main><form><input type="hidden" value="secret"><button>Search</button><table><tr><td>Scholarship notice</td></tr></table></form></main>';
+	expect(htmlText(html)).toBe("");
+	expect(htmlText(html, true)).toBe("Scholarship notice");
+});
+
 test("chunks every non-empty source line without changing page order or exceeding limits", () => {
 	const lines = Array.from({ length: 55 }, (_, i) => `Line ${i + 1}`);
 	const chunks = excerptsFrom([

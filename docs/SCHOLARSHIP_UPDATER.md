@@ -1,6 +1,6 @@
 # Scholarship source updater
 
-GitHub Actions checks approved provider pages daily at 02:23 UTC (07:53 India time). The workflow also supports manual runs from the default branch. It checks 18 sources. [Fixed source registry](../scripts/scholarship-sources.mjs)
+GitHub Actions checks 27 approved sources daily at 02:23 UTC (07:53 India time). The workflow also supports manual runs. [Fixed source registry](../scripts/scholarship-sources.mjs)
 
 ## What the updater proposes
 
@@ -23,3 +23,8 @@ The run summary and review PR show old and proposed application dates side by si
 - Review the run summary for unreachable sources. When a provider uses a portal shell or denies automation, confirm the information directly. Do not refresh the reviewed date from partial content.
 
 GitHub requires the repository’s **Allow GitHub Actions to create and approve pull requests** setting for the workflow to create review PRs. The workflow requests write access only in its proposal job. The job never approves or merges a PR.
+## Verify school and returning learner sources
+
+Run **Scholarship source updater** from Actions with **Check the seven new sources without writing changes** selected. A manual run on a non-default branch also performs this verification. The report lists which sources responded directly, which used an official alternate, and which remain unavailable. Verification fails if neither an original endpoint nor its registered alternate returns usable evidence.
+
+The updater stores alternate observations separately so a timeout never replaces the last primary snapshot. The report counts sources reached and separately counts sources that answer the intended check. The official Rajasthan scholarship directory confirms scheme listings only. It appears as partial evidence and produces a manual review item for current orders and dates. Alternate observations never update application dates on their own.

@@ -2,6 +2,16 @@
 
 Added self-serve deletion for configured accounts. The server verifies the caller and removes the sign-in and cloud progress. Device journeys remain available.
 
+The scholarship updater now counts partial source evidence separately and lists missing application notices for manual review.
+
+Added the Rajasthan SC higher-study route with its published student window and two Telangana pre-matric routes with separate school and eligibility checks.
+
+Improved monitoring for school scholarship sources with a longer NMMSS timeout, diagnostics, and official alternatives for Tamil Nadu and Rajasthan. Corrected the Rajasthan SC guideline citation.
+
+Added school funding search by class and domicile and official return-to-study routes with funding search. Added optional, source-linked eligibility checks kept on the device and opt-in in-app alerts for newly opened matches alongside scholarship follows. The updater now watches official sources for the first school and returning learner routes.
+
+Added optional disability-funding priority, local scholarship follows, and in-app alerts for applications confirmed open by reviewed evidence.
+
 Added optional email-code sign-in and explicit transfer of verified journey progress between devices for configured Supabase web previews. Added revision checks, account progress erasure, and device restore previews.
 
 Improved recognition of course abbreviations and subject names. Study-level changes refresh existing results, and learners can clear funding and availability filters when the filtered list is empty.
