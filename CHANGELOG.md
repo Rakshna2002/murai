@@ -1,5 +1,7 @@
 # Local preview
 
+Added GitHub validation for all pull requests, covering lint, tests and the build.
+
 Added self-serve deletion for configured accounts. The server verifies the caller and removes the sign-in and cloud progress. Device journeys remain available. Verified sign-in, restore and account isolation through deletion in staging.
 
 The scholarship updater now counts partial source evidence separately and lists missing application notices for manual review.

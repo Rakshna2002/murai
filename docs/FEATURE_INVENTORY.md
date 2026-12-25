@@ -23,7 +23,7 @@ Stuck Card, hard to ask for help | Edit goal, step, issue, attempts, uncertainty
 Fallback, model outage | Finish guest journey with model disabled and visible status | Typed provider contract and deterministic implementation | No simulated answers | No-model browser trace
 Responsive UX, inaccessible routes | Phone navigation, tablet and desktop layouts cover empty, loading, error and success states | Tokens, semantic forms, focus and live feedback | Contrast, reduced motion and touch targets | axe and manual viewport review
 English foundations, future expansion | English UI supports Unicode and locale formatting independently of source language | Separate UI copy and source content | Preserve original dates and text | Unicode rendering samples
-Delivery, difficult judging | Clean checkout builds and guest demo runs | Lockfile, CI, smoke check and walkthrough | Scan assets, headers and dependencies | Install log, screenshots and release reference
+Delivery, difficult judging | Clean checkout builds and guest demo runs | Lockfile, validation on every pull request, smoke check and walkthrough | Scan assets, headers and dependencies | GitHub lint, test and build results, screenshots and release reference
 
 ## P1 · R2 expanded core
 Feature and problem | User acceptance | Implementation and dependencies | Safeguard | Test evidence

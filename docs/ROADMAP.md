@@ -37,3 +37,5 @@ The goal is a shareable preview that covers search, evidence, an application jou
 | Day 4 · Horizontal | Repeat release checks after fixes and prepare the guest preview link, evidence and demo handoff. | The preview passes an HTTPS guest smoke test, source audit and phone accessibility walkthrough. |
 
 After the pilot, prioritize account deletion review and production configuration before enabling accounts for learners. Expand verified state and private funding by course and class in reviewed batches. Localization, cross-device alerts and additional process domains are later work.
+
+Every pull request runs lint, tests and the build on GitHub. Live account tests still use the isolated staging project.
