@@ -27,6 +27,8 @@ The account phase has an opt-in preview of email-code sign-in, private progress 
 
 ## English guest pilot
 
+Hackathon priority is the guest search-to-journey walkthrough, including source review, blocker recovery and the offline backup. Focus review on anything that prevents judges or invited learners from completing that walkthrough. Schedule additional catalog batches, production accounts and localization separately.
+
 The goal is a shareable preview that covers search, evidence, an application journey and returning to study. Aim for three or four focused working days if hosting access and learner sessions are available. Broader release gates still apply to a public production launch.
 
 | Priority | Work | Done when |

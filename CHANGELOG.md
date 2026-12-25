@@ -1,5 +1,7 @@
 # Local preview
 
+Refined the hackathon workspace with clearer first actions and a shorter mobile journey banner. Long dialogs keep their title and Close button visible. Guest journeys stay usable when device storage fails to open. The local official URL endpoint now returns a safe validation error for malformed JSON.
+
 Added GitHub validation for all pull requests, covering lint, tests and the build.
 
 Added self-serve deletion for configured accounts. The server verifies the caller and removes the sign-in and cloud progress. Device journeys remain available. Verified sign-in, restore and account isolation through deletion in staging.

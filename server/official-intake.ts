@@ -206,6 +206,7 @@ function failure(response: ServerResponse, status: number, error: string) {
 	response.writeHead(status, {
 		"Content-Type": "application/json",
 		"Cache-Control": "no-store",
+		"X-Content-Type-Options": "nosniff",
 	});
 	response.end(JSON.stringify({ error }));
 }
@@ -247,9 +248,18 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 			}
 			chunks.push(chunk);
 		}
-		const input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+		let input: unknown;
+		try {
+			input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+		} catch {
+			failure(res, 400, "Send a valid source request.");
+			return;
+		}
 		const source =
-			typeof input?.url === "string"
+			input &&
+			typeof input === "object" &&
+			"url" in input &&
+			typeof input.url === "string"
 				? findOfficialSource(input.url)
 				: undefined;
 		if (!source) {
@@ -267,6 +277,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 			"Content-Type":
 				data.kind === "pdf" ? "application/pdf" : "text/plain; charset=utf-8",
 			"Cache-Control": "no-store",
+			"X-Content-Type-Options": "nosniff",
 			"X-Murai-SHA256": data.hash,
 			"X-Murai-Retrieved": new Date().toISOString(),
 		});
