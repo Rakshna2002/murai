@@ -26,7 +26,7 @@ try {
 		page.getByRole("button", { name, exact: true }).click();
 	const shot = (name) =>
 		page.screenshot({ path: "screens/" + name + ".png", fullPage: true });
-	for (const width of [1366, 820, 390, 320]) {
+	for (const width of [1440, 1366, 1280, 820, 768, 390, 375, 320]) {
 		await page.setViewportSize({ width, height: 900 });
 		await shot(width);
 		assert(
@@ -161,6 +161,39 @@ try {
 	await page.getByRole("alert").waitFor();
 	assert.deepEqual(errors, []);
 	console.log("guest flows passed");
+	const stalledStorage = await browser.newPage({
+		viewport: { width: 375, height: 812 },
+	});
+	await stalledStorage.addInitScript(() => {
+		IDBFactory.prototype.open = () => new EventTarget();
+	});
+	await stalledStorage.goto(guestUrl);
+	await stalledStorage
+		.getByRole("button", { name: "Find scholarships" })
+		.waitFor({ timeout: 5_000 });
+	await stalledStorage.getByText(/Saved journeys couldn’t be opened/).waitFor();
+	await stalledStorage.getByRole("button", { name: "New journey" }).click();
+	await stalledStorage.getByLabel("Journey name").fill("Temporary journey");
+	await stalledStorage
+		.getByRole("textbox", { name: "Instructions", exact: true })
+		.fill("1. Review the application notice");
+	await stalledStorage.getByRole("button", { name: "Review steps" }).click();
+	await stalledStorage.getByRole("button", { name: "Start journey" }).click();
+	stalledStorage.once("dialog", (dialog) => dialog.dismiss());
+	await stalledStorage.getByRole("button", { name: "Retry loading" }).click();
+	await stalledStorage
+		.getByRole("heading", { name: "Temporary journey" })
+		.waitFor();
+	await stalledStorage.getByTitle("Privacy and storage").click();
+	assert(
+		await stalledStorage
+			.getByRole("button", { name: "Erase all data" })
+			.isDisabled(),
+	);
+	await stalledStorage.close();
+	console.log(
+		"Stalled device storage falls back to usable session mode and protects session edits on retry",
+	);
 	const guides = await browser.newPage({
 		viewport: { width: 390, height: 844 },
 	});
@@ -458,7 +491,28 @@ try {
 		[],
 	);
 	await guides.screenshot({ path: "screens/return-to-study.png" });
-	await guides.keyboard.press("Escape");
+	const returnDialog = guides.getByRole("dialog", {
+		name: "Find scholarships",
+	});
+	const headingBefore = await returnDialog
+		.getByRole("heading", { name: "Find scholarships" })
+		.boundingBox();
+	const scrolled = await returnDialog
+		.locator(".dialog-body")
+		.evaluate((body) => {
+			body.scrollTop = body.scrollHeight;
+			return body.scrollTop;
+		});
+	assert(scrolled > 0);
+	assert.deepEqual(
+		await returnDialog
+			.getByRole("heading", { name: "Find scholarships" })
+			.boundingBox(),
+		headingBefore,
+	);
+	await returnDialog
+		.getByRole("button", { name: "Close", exact: true })
+		.click();
 	await guideButton("Scholarship alerts");
 	const optInName = "Show alerts for new scholarships matching my answers";
 	const optIn = guides.getByRole("checkbox", { name: optInName });
@@ -700,15 +754,29 @@ try {
 		.getByText("Page 1 (OCR) · Line 1 · Unverified personal step")
 		.waitFor();
 	console.log("Image-only scan recognition and source-linked intake passed");
-	if (process.env.MURAI_E2E_LIVE) {
-		const denied = await intake.request.post(
-			"http://127.0.0.1:4188/api/intake/official",
-			{
-				headers: { Origin: "https://example.com" },
-				data: { url: "https://scholarship.nagaland.gov.in/how-to-apply" },
-			},
-		);
+	if (!releaseUrl) {
+		const intakeUrl = `${guestUrl}/api/intake/official`;
+		const denied = await intake.request.post(intakeUrl, {
+			headers: { Origin: "https://example.com" },
+			data: { url: "https://scholarship.nagaland.gov.in/how-to-apply" },
+		});
 		assert.equal(denied.status(), 403);
+		const invalid = await intake.request.post(intakeUrl, {
+			headers: { Origin: guestUrl, "Content-Type": "application/json" },
+			data: Buffer.from("{"),
+		});
+		assert.equal(invalid.status(), 400);
+		assert.equal(invalid.headers()["x-content-type-options"], "nosniff");
+		assert.deepEqual(await invalid.json(), {
+			error: "Send a valid source request.",
+		});
+		await denied.dispose();
+		await invalid.dispose();
+		console.log(
+			"Official intake rejects cross-origin and malformed requests safely",
+		);
+	}
+	if (process.env.MURAI_E2E_LIVE) {
 		await openIntake("official");
 		await intake
 			.getByLabel("Official URL", { exact: true })

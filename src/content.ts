@@ -1,5 +1,16 @@
 export const url =
 	"https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/FAQs_PM_USP2526.pdf";
+export const workspaceText = {
+	heading: "My workspace",
+	intro: "Find funding for your studies and see what to do next.",
+	loading: "Opening your workspace…",
+	restoreError:
+		"Saved journeys couldn’t be opened. You can work in this tab or retry loading your device copy.",
+	retryDevice: "Retry loading",
+	retryConfirm: "Reload this tab? Progress made in this session will be lost.",
+	storageUnavailable:
+		"Device storage is unavailable. Retry loading from the workspace.",
+};
 export const steps = [
 	[
 		"Check eligibility",

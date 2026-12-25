@@ -14,11 +14,30 @@ import {
 const key = "murai-v1";
 const followedKey = "murai-scholarship-follows-v1";
 const checksKey = "murai-scholarship-checks-v1";
+const readTimeout = 2_000;
+
+async function readDeviceValue(key: string) {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			get<unknown>(key),
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(
+					() => reject(Error("Device storage unavailable")),
+					readTimeout,
+				);
+			}),
+		]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 export async function load() {
-	const data = await get(key);
+	const data = await readDeviceValue(key);
 	return data === undefined ? null : library.parse(data);
 }
-export function save(list: Journey[]) {
+export async function save(list: Journey[]) {
 	return set(key, library.parse(list));
 }
 export function clear() {
@@ -26,20 +45,23 @@ export function clear() {
 }
 
 export async function loadScholarshipChecks() {
-	return normalizeScholarshipChecks(await get(checksKey));
+	return normalizeScholarshipChecks(await readDeviceValue(checksKey));
 }
 
 export async function changeScholarshipChecks(change: ScholarshipCheckChange) {
 	let next: LocalScholarshipChecks = emptyScholarshipChecks;
 	await update<unknown>(checksKey, (saved) => {
-		next = applyScholarshipCheckChange(normalizeScholarshipChecks(saved), change);
+		next = applyScholarshipCheckChange(
+			normalizeScholarshipChecks(saved),
+			change,
+		);
 		return next;
 	});
 	return next;
 }
 
 export async function loadScholarshipFollows() {
-	return normalizeScholarshipFollows(await get(followedKey));
+	return normalizeScholarshipFollows(await readDeviceValue(followedKey));
 }
 
 export async function setScholarshipFollow(id: string, shouldFollow: boolean) {

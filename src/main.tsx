@@ -39,6 +39,7 @@ import {
 	matchingText,
 	scholarshipAlertText,
 	steps,
+	workspaceText,
 } from "./content";
 import {
 	Card,
@@ -98,6 +99,8 @@ function App() {
 	const [eligibility, setEligibility] = useState<LocalScholarshipChecks>();
 	const [savingChecks, setSavingChecks] = useState(false);
 	const [checksError, setChecksError] = useState("");
+	const [restoreFailed, setRestoreFailed] = useState(false);
+	const initialJourneys = useRef(list);
 	const matchingEntries = currentMatchingScholarships(
 		eligibility ?? emptyScholarshipChecks,
 		alertDay,
@@ -143,20 +146,17 @@ function App() {
 			warn("");
 		} catch {
 			setMode("session");
-			warn(
-				"Could not read saved journeys. Session only. Retry before editing or erase stored data in Privacy.",
-			);
+			setRestoreFailed(true);
+			warn(workspaceText.restoreError);
 		}
 	}
 	const initialRestore = useEffectEvent(restore);
 	useEffect(() => {
 		void initialRestore();
 		void loadScholarshipFollows().then(setFollowed, () => {
-			setFollowed([]);
 			setFollowError(scholarshipAlertText.readError);
 		});
 		void loadScholarshipChecks().then(setEligibility, () => {
-			setEligibility(emptyScholarshipChecks);
 			setChecksError(matchingText.readError);
 		});
 	}, []);
@@ -245,8 +245,8 @@ function App() {
 	}
 	if (mode === "loading")
 		return (
-			<main role="status" className="skeleton">
-				Opening your workspace…
+			<main role="status" className="wrap skeleton">
+				{workspaceText.loading}
 			</main>
 		);
 	const percent = j ? Math.round((j.done.length / j.rows.length) * 100) : 0;
@@ -286,38 +286,66 @@ function App() {
 							Resources
 						</button>
 					</nav>
-					<button
-						type="button"
-						className="guest"
-						title="Privacy and storage"
-						onClick={() => show("Privacy & storage")}
-					>
-						<span>
-							<UserRound />
-						</span>
-						<span className="guest-name">
-							Guest
-							<small>
-								{mode === "saved" ? "Device saving on" : "Enable saving"}
-							</small>
-						</span>{" "}
-						<ChevronDown size={16} />
-					</button>
+					<div className="header-tools">
+						<button
+							type="button"
+							className="alert-button"
+							title={scholarshipAlertText.title}
+							aria-label={
+								openAlerts
+									? `${scholarshipAlertText.title} · ${openAlerts} open`
+									: scholarshipAlertText.title
+							}
+							onClick={() => show(scholarshipAlertText.title)}
+						>
+							<Bell aria-hidden="true" />
+							{openAlerts > 0 && <span aria-hidden="true">{openAlerts}</span>}
+						</button>
+						<button
+							type="button"
+							className="guest"
+							title="Privacy and storage"
+							onClick={() => show("Privacy & storage")}
+						>
+							<span>
+								<UserRound />
+							</span>
+							<span className="guest-name">
+								Guest
+								<small>
+									{mode === "saved" ? "Device saving on" : "Enable saving"}
+								</small>
+							</span>{" "}
+							<ChevronDown size={16} />
+						</button>
+					</div>
 				</div>
 			</header>
 			<main className="wrap">
 				{error && (
 					<p role="alert">
 						{error}{" "}
-						{error.includes("read") && (
-							<button type="button" onClick={restore}>
-								Retry
+						{restoreFailed && (
+							<button
+								type="button"
+								onClick={() => {
+									if (
+										list === initialJourneys.current ||
+										confirm(workspaceText.retryConfirm)
+									)
+										location.reload();
+								}}
+							>
+								{workspaceText.retryDevice}
 							</button>
 						)}
 					</p>
 				)}
-				<div className="heading">
-					<h1>My workspace</h1>
+				<div className="heading workspace-heading">
+					<div className="workspace-intro">
+						<h1>{workspaceText.heading}</h1>
+						<p>{workspaceText.intro}</p>
+					</div>
 					<div className="workspace-options">
 						<button
 							type="button"
@@ -325,14 +353,6 @@ function App() {
 							onClick={() => show("Find scholarships")}
 						>
 							Find scholarships <ArrowRight size={16} />
-						</button>
-						<button
-							type="button"
-							className="outline"
-							onClick={() => show(scholarshipAlertText.title)}
-						>
-							<Bell size={16} /> {scholarshipAlertText.title}
-							{openAlerts ? ` · ${openAlerts} open` : ""}
 						</button>
 						<button
 							type="button"
@@ -761,12 +781,16 @@ function App() {
 								Cards are never saved automatically.
 							</p>
 							<p>{scholarshipAlertText.privacy}</p>
+							{((!followed && followError) ||
+								(!eligibility && checksError)) && (
+								<p>{workspaceText.storageUnavailable}</p>
+							)}
 							{accountAvailable && mode !== "loading" && (
 								<button type="button" onClick={() => show("Account progress")}>
 									Account progress
 								</button>
 							)}
-							{mode !== "saved" && !error.includes("read") && (
+							{mode !== "saved" && !restoreFailed && (
 								<button
 									type="button"
 									className="primary"
@@ -800,6 +824,7 @@ function App() {
 											setFollowError("");
 											setEligibility(emptyScholarshipChecks);
 											setChecksError("");
+											setRestoreFailed(false);
 											setMode("session");
 											replace([]);
 											warn("");

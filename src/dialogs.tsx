@@ -46,7 +46,7 @@ export function Modal({
 					<X />
 				</button>
 			</header>
-			{children}
+			<div className="dialog-body">{children}</div>
 		</dialog>
 	);
 }

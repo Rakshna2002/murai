@@ -149,6 +149,28 @@ nav button {
 .guest > svg {
 	width: 15px;
 }
+.header-tools {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.alert-button {
+	position: relative;
+	width: 44px;
+	padding: 0;
+	color: var(--brand);
+}
+.alert-button span {
+	position: absolute;
+	inset: 2px 0 auto auto;
+	min-width: 18px;
+	padding: 2px 4px;
+	border-radius: 12px;
+	background: var(--brand);
+	color: var(--white);
+	font-size: 11px;
+	line-height: 14px;
+}
 .heading {
 	margin: 32px 0 22px;
 }
@@ -467,17 +489,33 @@ footer {
 	font-size: 13px;
 }
 dialog {
+	--dialog-inset: 28px;
 	width: min(530px, 94%);
 	max-height: 90dvh;
+	padding: 0;
 	color: var(--ink);
 	box-shadow: 0 15px 60px #0a36292e;
 	animation: in 0.2s ease-out;
 }
+dialog[open] {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
 dialog::backdrop {
 	background: #0c28276e;
 }
-dialog header {
-	margin-bottom: 14px;
+dialog > header {
+	flex: none;
+	padding: 12px var(--dialog-inset);
+	border-bottom: 1px solid var(--line);
+}
+.dialog-body {
+	min-height: 0;
+	padding: 12px var(--dialog-inset) var(--dialog-inset);
+	overflow: auto;
+	overscroll-behavior: contain;
+	scroll-padding-block: 8px;
 }
 dialog p,
 dialog h3 {
@@ -523,8 +561,16 @@ dialog h3 {
 	flex-wrap: wrap;
 	gap: 8px;
 }
-.heading:has(.workspace-options) {
+.workspace-heading {
 	flex-wrap: wrap;
+	align-items: end;
+	gap: 12px;
+}
+.workspace-intro p {
+	margin-top: 4px;
+	color: var(--muted);
+	font-size: 14px;
+	line-height: 1.45;
 }
 form:has(#discovery-level) button {
 	margin-top: 12px;
@@ -593,6 +639,9 @@ pre,
 	.logo {
 		font-size: 26px;
 	}
+	.header-tools {
+		gap: 4px;
+	}
 	nav {
 		order: 3;
 		width: 100%;
@@ -617,15 +666,15 @@ pre,
 		gap: 5px;
 	}
 	.hero {
-		padding: 18px 18px 111px;
-		background-size: 100% 125px;
+		padding: 16px 16px 76px;
+		background-size: 100% 92px;
 		background-position: bottom;
 	}
 	.hero:after {
 		content: "";
 		position: absolute;
-		inset: auto 0 80px;
-		height: 46px;
+		inset: auto 0 56px;
+		height: 36px;
 		background: linear-gradient(#e0f2e9, transparent);
 	}
 	.meter {
@@ -646,9 +695,11 @@ pre,
 		margin-top: 16px;
 		gap: 16px;
 	}
-	.panel,
-	dialog {
+	.panel {
 		padding: 16px;
+	}
+	dialog {
+		--dialog-inset: 16px;
 	}
 	.detail h2 {
 		font-size: 26px;
@@ -732,11 +783,6 @@ pre,
 		background-size:
 			100% 100%,
 			69% 100%;
-	}
-}
-@media (max-width: 720px) {
-	.hero {
-		padding-bottom: 122px;
 	}
 }
 @media (max-width: 365px) {

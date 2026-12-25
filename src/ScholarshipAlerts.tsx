@@ -79,11 +79,13 @@ export function ScholarshipAlerts({
 			<h3>Followed scholarships</h3>
 			{entries.length === 0 ? (
 				<>
-					<p>
-						{follows.busy
-							? scholarshipAlertText.loading
-							: scholarshipAlertText.empty}
-					</p>
+					{!follows.error && (
+						<p>
+							{follows.busy
+								? scholarshipAlertText.loading
+								: scholarshipAlertText.empty}
+						</p>
+					)}
 					<button type="button" className="primary" onClick={search}>
 						Find scholarships
 					</button>

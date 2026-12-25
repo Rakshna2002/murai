@@ -16,6 +16,7 @@ const css = read(html.match(/href="([^"]+.css)"/)[1]).replace(
 );
 const js = read(html.match(/src="([^"]+.js)"/)[1]);
 html = html
+	.replace(/<link rel="preload" as="image"[^>]+>\s*/, "")
 	.replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
 	.replace(
 		/<script[^>]*><\/script>/,

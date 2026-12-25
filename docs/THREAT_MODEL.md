@@ -5,3 +5,5 @@ PDF workers enforce file size, page, extracted text, raster size and time limits
 - Cap graph complexity and input sizes. Audit locked dependencies. Future parsing must clean temporary files even on failure. URL ingestion must respect access restrictions, verify resolved addresses on connection and reject private destinations and redirects.
 - Shared browser profiles expose local data. Offer session-only use and deletion. Preview minimal card fields. Future links need revocation, expiry, rate limits and authorization per read.
 - Future accounts require managed recovery, secure HttpOnly SameSite cookies, session rotation, CSRF checks, parameterized queries and per-owner access tests. Limit requests, AI concurrency and time. Keep secrets server-side and logs free of content.
+
+The local official URL endpoint returns HTTP 400 for malformed JSON and sets `X-Content-Type-Options: nosniff` for its JSON, text and PDF responses. The guest HTML uses a no-referrer policy. Production hosting headers and account provider settings require review at deployment.
