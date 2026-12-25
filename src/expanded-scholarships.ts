@@ -8,6 +8,39 @@ const pankhApplications =
 
 export const expandedScholarshipTemplates: readonly VerifiedTemplate[] = [
 	{
+		id: "verified-ishan-uday-v1",
+		name: "Ishan Uday Special Scholarship · Undergraduate",
+		jurisdiction: "Central · Northeast domicile",
+		authority: "University Grants Commission",
+		overview:
+			"Merit-based support for eligible students with Northeast domicile pursuing their first undergraduate degree in regular mode. For integrated degrees, funding applies to the undergraduate component.",
+		sourceUrl: "https://scholarships.gov.in/public/FAQ/FAQ_Ishanuday.pdf?v=1",
+		sourceLabel: "UGC Ishan Uday FAQ",
+		sourceReviewedOn: "25 December 2026",
+		sha256: "49dae9d2a2ac07288b7e3191d68b7990e12ad1f36411c3db7fa73acb45b80802",
+		portalUrl: nsp,
+		steps: [
+			{
+				title: "Check domicile and first-degree requirements",
+				ref: "UGC FAQ Q1–3, Q6–8 and Q14",
+				detail:
+					"Confirm your Northeast domicile certificate, the parental income limit, and regular enrolment in your first undergraduate degree. Check that your institution has an AISHE code and review the restriction on combining scholarships.",
+			},
+			{
+				title: "Check the student application window on NSP",
+				ref: "UGC FAQ Q10, Q15 and Q18 · NSP scheme listing",
+				detail:
+					"Open the Ishan Uday listing under UGC and use the student deadline for your application. Check the current portal instructions and review the form before submitting.",
+			},
+			{
+				title: "Track verification and merit selection",
+				ref: "UGC FAQ Q9 and Q11",
+				detail:
+					"After submission, track institute and state verification on NSP. UGC uses state-wise merit and allocates places across two groups of disciplines. Check the published outcome before relying on the award.",
+			},
+		],
+	},
+	{
 		id: "verified-rj-sc-college-v1",
 		name: "Rajasthan · SC post-matric scholarship for higher study",
 		jurisdiction: "Rajasthan",

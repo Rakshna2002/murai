@@ -172,9 +172,26 @@ const rajasthanCollegeRoute: Opportunity = {
 	requirements:
 		"Check your Rajasthan domicile, accepted Scheduled Caste certificate, course group, institution and income limit.",
 };
+const ishanUdayRoute: Opportunity = {
+	templateId: "verified-ishan-uday-v1",
+	funding: "Government",
+	levels: ["undergraduate"],
+	courseFit:
+		"UGC covers eligible first undergraduate degrees in regular mode across arts, law, management, science and professional disciplines.",
+	requirements:
+		"Check your Northeast domicile certificate, parental income, first-degree and institution rules. Selection uses state-wise merit.",
+};
 const regionalCollegeRoutes: Partial<Record<string, Opportunity>> = {
+	"Arunachal Pradesh": ishanUdayRoute,
+	Assam: ishanUdayRoute,
 	Kerala: keralaRoute,
+	Manipur: ishanUdayRoute,
+	Meghalaya: ishanUdayRoute,
+	Mizoram: ishanUdayRoute,
+	Nagaland: ishanUdayRoute,
 	Rajasthan: rajasthanCollegeRoute,
+	Sikkim: ishanUdayRoute,
+	Tripura: ishanUdayRoute,
 };
 const opportunities: readonly Opportunity[] = [
 	{

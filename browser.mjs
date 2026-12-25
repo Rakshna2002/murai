@@ -524,6 +524,22 @@ try {
 			name: "Confirm your course and Rajasthan eligibility",
 		})
 		.waitFor();
+	await guides.clock.setFixedTime(new Date("2026-12-25T09:00:00Z"));
+	await guideButton("Find scholarships");
+	await homeState.selectOption("Assam");
+	await guides.getByLabel("Career or program").fill("BSc agriculture");
+	await guideButton("Search scholarships");
+	const ishanUday = guides.getByRole("article").filter({
+		hasText: "Ishan Uday Special Scholarship · Undergraduate",
+	});
+	await ishanUday.getByText("Open", { exact: true }).waitFor();
+	await homeState.selectOption("Kerala");
+	await ishanUday.waitFor({ state: "hidden" });
+	await homeState.selectOption("Assam");
+	await ishanUday.getByRole("button", { name: /^Start Ishan Uday/ }).press("Enter");
+	await guides
+		.getByRole("heading", { name: "Check domicile and first-degree requirements" })
+		.waitFor();
 	await guideButton("Find scholarships");
 	await guides.getByLabel("What are you looking for?").selectOption("school");
 	await homeState.selectOption("Telangana");
@@ -559,7 +575,7 @@ try {
 		"https://telanganaepass.cgg.gov.in/",
 	);
 	console.log(
-		"Rajasthan higher-study dates and Telangana school component checks passed",
+		"Rajasthan dates, Ishan Uday domicile and Telangana school component checks passed",
 	);
 	console.log(
 		"School and returning learner routes, local eligibility, and alert controls passed",

@@ -7,6 +7,34 @@ import {
 	indiaCalendarDay,
 } from "./scholarship-availability";
 
+test("Ishan Uday matches Northeast domicile and undergraduate study", () => {
+	const id = "verified-ishan-uday-v1";
+	const matches = (course: string, state: string) =>
+		findScholarships(course, "any", state).matches.some(
+			({ templateId }) => templateId === id,
+		);
+	for (const state of [
+		"Arunachal Pradesh",
+		"Assam",
+		"Manipur",
+		"Meghalaya",
+		"Mizoram",
+		"Nagaland",
+		"Sikkim",
+		"Tripura",
+	]) {
+		expect(matches("BSc agriculture", state)).toBe(true);
+	}
+	expect(matches("BSc agriculture", "Kerala")).toBe(false);
+	expect(matches("BSc agriculture", "")).toBe(false);
+	expect(matches("MSc agriculture", "Assam")).toBe(false);
+	expect(matches("Diploma in computer science", "Assam")).toBe(false);
+	expect(applicationStatus(id, "2026-12-31").key).toBe("open");
+	expect(applicationStatus(id, "2027-01-01").key).toBe("closed");
+	const template = verifiedTemplate(id);
+	expect(template && library.parse([startVerified(template)])[0].id).toBe(id);
+});
+
 test("Rajasthan’s higher-study window applies only to the Rajasthan college route", () => {
 	const id = "verified-rj-sc-college-v1";
 	const ids = (state: string) =>
