@@ -11,3 +11,6 @@ export const accountAvailable =
 	endpoint.origin === accountProject &&
 	typeof accountKey === "string" &&
 	accountKey.startsWith("sb_publishable_");
+
+export const accountDeletionAvailable =
+	accountAvailable && import.meta.env.VITE_SUPABASE_ACCOUNT_DELETION === "true";

@@ -6,6 +6,7 @@ import { createServer } from "vite";
 const endpoint = "https://murai-account-preview.example";
 process.env.VITE_SUPABASE_URL = endpoint;
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_browser_test";
+process.env.VITE_SUPABASE_ACCOUNT_DELETION = "true";
 
 const server = await createServer({
 	server: { host: "127.0.0.1", port: 4192, strictPort: true },
@@ -23,6 +24,7 @@ const user = {
 };
 const csss = "verified-csss-v1";
 let row = null;
+let deleted = false;
 const requests = [];
 
 async function openDevice() {
@@ -57,6 +59,13 @@ async function openDevice() {
 		}
 		if (path === "/auth/v1/logout") return respond({});
 		assert.equal(request.headers().authorization, "Bearer browser-fixture");
+		if (path === "/functions/v1/murai-delete-account") {
+			assert.equal(request.method(), "POST");
+			assert.equal(request.headers()["x-murai-confirm"], "delete-account");
+			deleted = true;
+			row = null;
+			return respond({ deleted: true });
+		}
 		if (path === "/rest/v1/murai_account_progress")
 			return respond(row ? [row] : []);
 		if (path === "/rest/v1/rpc/murai_write_account_progress") {
@@ -149,8 +158,28 @@ try {
 	await first
 		.getByText("Signed out. Device journeys are still available.")
 		.waitFor();
+	await button(second, "Close").click();
+	await second.getByTitle("Privacy and storage").click();
+	await button(second, "Account progress").click();
+	await button(second, "Delete my account").click();
+	assert.equal(
+		await button(second, "Permanently delete account").isEnabled(),
+		false,
+	);
+	await second.getByLabel("Type DELETE to confirm").fill("DELETE");
+	assert.equal(deleted, false);
+	await button(second, "Permanently delete account").click();
+	await second
+		.getByText("Account deleted. Journeys on this device are still available.")
+		.waitFor();
+	assert.equal(deleted, true);
+	await button(second, "Close").click();
+	await button(second, "My journeys").click();
+	await second
+		.getByRole("button", { name: /^PM-USP CSSS · Fresh application · 1\// })
+		.waitFor();
 	console.log(
-		"Account opt-in, code retry, two-device copy, revision conflict, erasure, sign-out and mobile axe passed with the provider fixture",
+		"Account opt-in, two-device copy, erasure, account deletion confirmation, and local journey preservation passed with the provider fixture",
 	);
 } finally {
 	await browser.close();
